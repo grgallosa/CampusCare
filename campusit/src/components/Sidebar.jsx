@@ -16,8 +16,8 @@ export default function Sidebar({ open, collapsed, onClose }) {
       "fixed inset-y-0 left-0 z-30 flex w-64 -translate-x-full flex-col gap-0.5 overflow-y-auto border-r border-bd bg-sbg p-3 transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0",
       open && "translate-x-0", collapsed && "lg:items-center lg:px-2")}>
       <div className="flex items-center gap-2 px-2 pb-3 pt-1.5 font-semibold">
-        <img src="/logo.png" alt="CampusCare" className={cn("size-5 shrink-0 object-contain", collapsed && "lg:size-6")} />
-        <span className={cn(collapsed && "lg:hidden")}>CampusCare</span>
+        <img src="/logo.png" alt="CampusCare" className={cn("size-7 shrink-0 object-contain", collapsed && "lg:size-8")} />
+        <span className={cn("text-base", collapsed && "lg:hidden")}>CampusCare</span>
       </div>
       {items.map((n) => {
         const Icon = ICONS[n.icon], head = n.group && n.group !== prev; prev = n.group;
