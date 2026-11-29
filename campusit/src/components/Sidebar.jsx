@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
-import { BarChart3, Bot, Headset, LifeBuoy, ShieldCheck, Timer, Ticket, UserCog } from "lucide-react";
+import { Bot, Headset, LifeBuoy, ShieldCheck, Timer, Ticket, UserCog } from "lucide-react";
 import { NAV } from "@/lib/data";
 import { useApp } from "@/store";
 import { cn } from "@/lib/utils";
 
-const ICONS = { BarChart3, Bot, Headset, LifeBuoy, ShieldCheck, Timer, Ticket, UserCog };
+const ICONS = { Bot, Headset, LifeBuoy, ShieldCheck, Timer, Ticket, UserCog };
 
 /** Role-based sidebar: items a role can't use are hidden, not locked. Drawer on mobile, rail when collapsed. */
 export default function Sidebar({ open, collapsed, onClose }) {

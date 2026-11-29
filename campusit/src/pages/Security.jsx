@@ -1,6 +1,5 @@
 import { Section } from "@/components/ui/card";
 import { Chip } from "@/components/Badges";
-import { Metrics } from "@/components/Metrics";
 import { PF, RL } from "@/lib/data";
 import { useApp } from "@/store";
 import { Lock } from "lucide-react";
@@ -29,7 +28,6 @@ export default function Security() {
         <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Principle</th><th>What it means</th><th>How CampusCare applies it</th></tr></thead>
           <tbody>{PRINCIPLES.map((r) => <tr key={r[0]}><td><b>{r[0]}</b></td><td className="text-mu">{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table></div>
       </Section>
-      <Section title="PII masking (example of fields masked on every ticket)"><Metrics items={[["Email", "g••••••@student.edu"], ["Phone", "09•••••••21"], ["Student ID", "••••4821"]]} /></Section>
       <Section title="RBAC">
         <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Feature</th>{RL.map((r) => <th key={r}>{r}</th>)}</tr></thead>
           <tbody>{PF.map((f, i) => <tr key={f}><td>{f}</td>{perm[i].map((v, j) => <td key={j}>{v ? <span className="text-ok">✓ Allowed</span> : <Lock className="size-3 text-mu" aria-label="Locked" />}</td>)}</tr>)}</tbody></table></div>

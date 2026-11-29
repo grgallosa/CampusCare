@@ -2,7 +2,6 @@ import { Section, Body } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Chip } from "@/components/Badges";
-import { Metrics } from "@/components/Metrics";
 import { RPA_STEPS } from "@/lib/data";
 import { useApp } from "@/store";
 import { cn } from "@/lib/utils";
@@ -44,7 +43,6 @@ export default function Rpa() {
             </div>
             {failed && <p className="px-4 pb-3 text-er">Bot stopped at identity verification. No changes were made. The ticket is back with the agent for manual verification.</p>}
           </Section>
-          <Metrics items={[["Bot status", <span key="s" className={failed ? "text-er" : r.state === "Completed" ? "text-ok" : ""}>{r.state}</span>], ["Ticket", rpaId], ["Progress", r.pct + "%"], ["Manual vs bot", "6 min vs 40 s"]]} />
           <Section title="Execution log">
             <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Time</th><th>Step</th><th>Detail</th><th>Result</th></tr></thead>
               <tbody>{r.log.map((l, i) => <tr key={i}><td>{l[0]}</td><td>{l[1]}</td><td className="text-mu">{l[2]}</td><td className={l[3] === "Failed" ? "text-er" : "text-ok"}>{l[3]}</td></tr>)}</tbody></table></div>

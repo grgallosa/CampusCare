@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { AiBadge, Chip, PriorityBadge, StatusBadge } from "@/components/Badges";
 import { Sla, SlaBar, isRisk } from "@/components/Sla";
-import { Metrics } from "@/components/Metrics";
 import Lifecycle from "@/components/Lifecycle";
 import AiPanel from "@/components/AiPanel";
 import { IMP, M, RT, URG, piiOf, mask, isDone } from "@/lib/data";
@@ -22,7 +21,6 @@ export default function AgentWorkspace() {
   const sel = tickets.find((t) => t.id === id) || rows[0] || tickets[0];
   return (
     <>
-      <Metrics items={[["Open Tickets", open.length], ["P1/P2 Tickets", open.filter((t) => t.p < 3).length], ["SLA At Risk", open.filter((t) => isRisk(t.end, t.tot)).length], ["SLA Breached", open.filter((t) => t.end < Date.now()).length], ["Resolved Today", 31 + tickets.length - open.length], ["Avg Resolution", "2h 36m"]]} />
       <div className="grid items-start gap-4 lg:grid-cols-[264px_1fr] xl:grid-cols-[288px_1fr_316px]">
         <Queue rows={rows} selId={sel.id} initial={gq} />
         <TicketPanel t={sel} />

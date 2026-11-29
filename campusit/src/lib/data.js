@@ -46,7 +46,6 @@ export const NAV = [
   { label: "Agent Workspace", to: "/agent", icon: "Headset", roles: "tua", f: 2, group: "Support" },
   { label: "SLA Monitor", to: "/sla", icon: "Timer", roles: "tua", f: 2, group: "Support" },
   { label: "RPA Workflows", to: "/rpa", icon: "Bot", roles: "tua", f: 5, group: "Automation" },
-  { label: "Analytics", to: "/analytics", icon: "BarChart3", roles: "tua", f: 2, group: "Insights" },
   { label: "Security", to: "/security", icon: "ShieldCheck", roles: "tua", f: 7, group: "Governance" },
   { label: "RAID & AI Disclosure", to: "/governance", icon: "ShieldCheck", roles: "tua", f: 7, group: "Governance" },
   { label: "Users & Roles", to: "/users", icon: "UserCog", roles: "a", f: 6, group: "Governance" },

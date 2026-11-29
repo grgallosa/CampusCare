@@ -14,7 +14,6 @@ import TrackTicket from "@/pages/TrackTicket";
 import AgentWorkspace from "@/pages/AgentWorkspace";
 import SlaMonitor from "@/pages/SlaMonitor";
 import Rpa from "@/pages/Rpa";
-import Analytics from "@/pages/Analytics";
 import Security from "@/pages/Security";
 import UsersRoles from "@/pages/UsersRoles";
 import Governance from "@/pages/Governance";
@@ -57,7 +56,6 @@ export default function App() {
         <Route path="agent/:id?" element={<Guard roles="tua" f={2}><AgentWorkspace /></Guard>} />
         <Route path="sla" element={<Guard roles="tua" f={2}><SlaMonitor /></Guard>} />
         <Route path="rpa" element={<Guard roles="tua" f={5}><Rpa /></Guard>} />
-        <Route path="analytics" element={<Guard roles="tua" f={2}><Analytics /></Guard>} />
         <Route path="security" element={<Guard roles="tua" f={7}><Security /></Guard>} />
         <Route path="governance" element={<Guard roles="tua" f={7}><Governance /></Guard>} />
         <Route path="users" element={<Guard roles="a" f={6}><UsersRoles /></Guard>} />
