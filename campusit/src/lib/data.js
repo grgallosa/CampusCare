@@ -83,9 +83,7 @@ export function seedTickets() {
       msgs: [["Gina Reyes", "08:52", "Laptop shows “Can’t connect to this network”."]], notes: ["Same symptom as 3 tickets from Dorm B today."],
       act: [["08:51", "Ticket created"], ["08:52", "Triaged as P3 (impact × urgency)"], ["08:53", "Assigned to Tier 1 · M. Santos"]],
       extra: { rec: 1, sug: "Verify the user’s campus authentication and check whether other users in Dorm B are affected.", rep: "I’ve identified a potential network authentication issue. Please forget CampusWiFi on your device and reconnect with your campus login." } }),
-    makeTicket({ id: 1041, who: "A. Tan", issue: "Library printer queue stuck", imp: 1, urg: 1, st: "New", ago: 40 * M, as: "Unassigned", tier: "Tier 1", cat: "Printing", step: 0, desc: "Print jobs on Library printer 2 stay queued.", loc: "Library, 2F" }),
     makeTicket({ id: 1039, who: "K. Villanueva", issue: "Password reset request", imp: 2, urg: 0, st: "In Progress", ago: 22 * H + 18 * M, as: "M. Santos", tier: "Tier 1", cat: "Account & Password", step: 2, desc: "Forgot my campus account password.", loc: "Online", resp: 1 }),
-    makeTicket({ id: 1040, who: "Dr. P. Go", issue: "Microsoft 365 license request", imp: 2, urg: 2, st: "Assigned", ago: 2 * H, as: "L. Dizon", tier: "Tier 1", cat: "Email & Microsoft 365", step: 1, desc: "Need an additional Microsoft 365 license.", loc: "Faculty Office" }),
   ];
 }
 export const seedAudit = [
