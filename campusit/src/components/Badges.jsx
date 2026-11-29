@@ -1,18 +1,82 @@
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PC, PL } from "@/lib/data";
+import { PL } from "@/lib/data";
 
+const CHIP =
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[11px] font-medium leading-4";
+
+/** Generic chip: optional colour dot + label. */
 export const Chip = ({ c, children, className }) => (
-  <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-bd bg-sf px-2 py-px text-xs font-medium", className)}>
-    {c && <i className="size-1.5 rounded-full" style={{ background: c }} />}{children}
+  <span className={cn(CHIP, "border-bd2 bg-b2 text-mu", className)}>
+    {c && <i className="size-1.5 shrink-0 rounded-full" style={{ background: c }} />}
+    {children}
   </span>
 );
-export const PriorityBadge = ({ p, short }) => <Chip c={PC[p]}>{short ? `P${p}` : `P${p} · ${PL[p]}`}</Chip>;
-const SC = { Resolved: "#16A34A", Closed: "#71717A", Escalated: "#D97706", New: "#A1A1AA", Open: "#A1A1AA", Submitted: "#A1A1AA" };
-export const StatusBadge = ({ s }) => <Chip c={SC[s] || "#2563EB"}>{s}</Chip>;
-/** AI content is always labelled and uses the brand blue. */
-export const AiBadge = ({ children = "AI" }) => (
-  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-ac bg-acs px-2 py-px text-xs font-medium text-acx">
-    <Sparkles className="size-3" />{children}
+
+/** Status carries meaning through tint + label, never colour alone. */
+const ST_TONE = {
+  New: "border-bd2 bg-b2 text-mu",
+  Open: "border-bd2 bg-b2 text-mu",
+  Submitted: "border-bd2 bg-b2 text-mu",
+  Triaged: "border-ac bg-acs text-acx",
+  Assigned: "border-ac bg-acs text-acx",
+  "In Progress": "border-ac bg-acs text-acx",
+  Escalated: "border-wr bg-wrs text-wr",
+  Resolved: "border-ok bg-oks text-ok",
+  Closed: "border-bd2 bg-b2 text-mu",
+  Breached: "border-er bg-ers text-er",
+  "At Risk": "border-wr bg-wrs text-wr",
+  Healthy: "border-ok bg-oks text-ok",
+};
+
+export const StatusBadge = ({ s }) => (
+  <span className={cn(CHIP, ST_TONE[s] || "border-ac bg-acs text-acx")}>{s}</span>
+);
+
+/** Priority is the queue's sort key, so it gets real colour weight at P1/P2. */
+const P_TONE = {
+  1: "border-er bg-ers text-er",
+  2: "border-wr bg-wrs text-wr",
+  3: "border-bd2 bg-b2 text-mu",
+  4: "border-bd2 bg-b2 text-mu",
+};
+
+export const PriorityBadge = ({ p, short }) => (
+  <span className={cn(CHIP, P_TONE[p] || P_TONE[3])} title={`P${p} · ${PL[p]}`}>
+    <i className="size-1.5 shrink-0 rounded-full bg-current opacity-80" />
+    {short ? `P${p}` : `P${p} · ${PL[p]}`}
   </span>
+);
+
+/** AI content is always labelled and always wears the brand tint. */
+export const AiBadge = ({ children = "AI" }) => (
+  <span className={cn(CHIP, "border-ac bg-acs text-acx")}>
+    <Sparkles className="size-3 shrink-0" aria-hidden="true" />
+    {children}
+  </span>
+);
+
+/** Outcome badge for audit, RPA and login rows. */
+const resultTone = (r) =>
+  /denied|blocked|failed|missed|overdue|breached/i.test(r)
+    ? "border-er bg-ers text-er"
+    : /open|risk|review|stopped|pending/i.test(r)
+      ? "border-wr bg-wrs text-wr"
+      : /planned|known|accepted|n\/a/i.test(r)
+        ? "border-bd2 bg-b2 text-mu"
+        : "border-ok bg-oks text-ok";
+
+export const ResultBadge = ({ children }) => (
+  <span className={cn(CHIP, resultTone(String(children)))}>{children}</span>
+);
+
+const RAID_TONE = {
+  Risk: "border-er bg-ers text-er",
+  Issue: "border-wr bg-wrs text-wr",
+  Assumption: "border-ac bg-acs text-acx",
+  Dependency: "border-bd2 bg-b2 text-mu",
+};
+
+export const RaidBadge = ({ children }) => (
+  <span className={cn(CHIP, RAID_TONE[children] || RAID_TONE.Dependency)}>{children}</span>
 );

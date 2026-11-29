@@ -1,51 +1,132 @@
-import { Section, Body } from "@/components/ui/card";
+import { Check } from "lucide-react";
+import { Section, Body, Panel } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Chip } from "@/components/Badges";
+import { Chip, ResultBadge } from "@/components/Badges";
 import { RPA_STEPS } from "@/lib/data";
 import { useApp } from "@/store";
 import { cn } from "@/lib/utils";
 
-const RULES = ["Trigger: ticket category is Account & Password and the ticket is not resolved", "Check 1: student ID and registered phone match the account record", "Check 2: no more than 2 resets in the last 24 hours; account not suspended", "Human control: an agent must approve before any credential is changed", "Exception: any failed check stops the bot, changes nothing and returns the ticket to the agent"];
+const RULES = [
+  ["Trigger", "The ticket category is Account & Password and the ticket is not resolved."],
+  ["Check 1", "Student ID and registered phone match the account record."],
+  ["Check 2", "No more than 2 resets in the last 24 hours; the account is not suspended."],
+  ["Human control", "An agent must approve before any credential is changed."],
+  ["Exception", "Any failed check stops the bot, changes nothing, and returns the ticket to the agent."],
+];
 
 /** Simulated, rules-based RPA workflow (password reset). No real systems are touched. */
 export default function Rpa() {
   const { rpa: r, rpaId, runRpa, setRpaFail } = useApp();
   const done = Math.round((r.pct * 6) / 100), failed = r.state === "Needs human review", idle = !rpaId;
+  const stepTone = (i) =>
+    i < done
+      ? "border-ok bg-oks text-ok"
+      : failed && i === done
+        ? "border-er bg-ers text-er"
+        : r.state === "Running" && i === done
+          ? "border-ac bg-acs text-acx"
+          : "border-bd2 bg-sf text-mu";
+
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h1>Automation</h1><p className="text-mu">Password-reset bot: removes a repetitive Tier 1 task.</p></div>
-        <Chip c="#D97706">Simulated RPA workflow · demo data</Chip>
+      <PageHeader
+        title="Automation"
+        description="Password-reset bot: removes a repetitive Tier 1 task, with the agent still in control."
+        actions={<Chip c="#D97706">Simulated · demo data</Chip>}
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
+        <Section title="Why automate this">
+          <Body>
+            <p className="text-pretty">
+              Password resets are high-volume, rules-based and identical every time. Manual handling takes about 6 minutes of agent time; the bot takes about 40 seconds, with the agent only approving.
+            </p>
+            <Panel className="flex items-baseline justify-between gap-3">
+              <span className="text-mu">Agent time saved per run</span>
+              <b className="text-lg tabular-nums text-ok">~5 min</b>
+            </Panel>
+          </Body>
+        </Section>
+
+        <Section title="Bot rules">
+          <div className="divide-y divide-bd">
+            {RULES.map(([k, v]) => (
+              <div key={k} className="flex gap-3 px-4 py-2.5">
+                <span className="w-24 shrink-0 text-xs font-medium text-mu">{k}</span>
+                <p className="text-pretty">{v}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
       </div>
-      <Section title="Why automate this">
-        <Body className="gap-1"><p>Password resets are high-volume, rules-based and identical every time. Manual handling takes about 6 minutes of agent time; the bot takes about 40 seconds, with the agent only approving.</p></Body>
-      </Section>
-      <Section title="Bot rules">
-        <Body className="gap-1">{RULES.map((x) => <p key={x} className="text-mu">• {x}</p>)}</Body>
-      </Section>
+
       {idle ? (
-        <Section><Body><p className="text-mu">No run yet. Open a password-reset ticket (for example CIT-2026-1039) in the Agent Workspace and select “Trigger password-reset bot”.</p></Body></Section>
+        <Section>
+          <Body>
+            <p className="text-mu">
+              No run yet. Open a password-reset ticket (for example <b>CIT-2026-1039</b>) in the Agent Workspace and select “Trigger password-reset bot”.
+            </p>
+          </Body>
+        </Section>
       ) : (
         <>
-          <Section title="Password reset">
-            <div className="flex flex-wrap items-center gap-1 px-4 py-3">
-              {RPA_STEPS.map((n, i) => (
-                <span key={n} className="flex items-center gap-1">
-                  <span className={cn("rounded-md border border-bd2 bg-sf px-2.5 py-1 text-xs", i < done && "border-ok text-ok", failed && i === done && "border-er text-er", r.state === "Running" && i === done && "border-ac bg-acs text-acx")}>{n}</span>
-                  {i < 5 && <i className="h-px w-4 bg-bd2" />}
-                </span>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-4 px-4 pb-3">
-              <Button variant="primary" disabled={r.state !== "Awaiting approval"} onClick={runRpa}>Approve &amp; run bot</Button>
-              <label className="flex items-center gap-2 text-xs text-mu"><Switch checked={r.fail} disabled={r.state !== "Awaiting approval"} onCheckedChange={setRpaFail} aria-label="Simulate identity mismatch" />Demo control: simulate identity mismatch</label>
-            </div>
-            {failed && <p className="px-4 pb-3 text-er">Bot stopped at identity verification. No changes were made. The ticket is back with the agent for manual verification.</p>}
+          <Section title="Password reset" action={<Chip c={failed ? "#DC2626" : r.state === "Completed" ? "#16A34A" : "#2563EB"}>{r.state}</Chip>}>
+            <Body className="gap-3">
+              <ol className="flex flex-wrap items-center gap-1">
+                {RPA_STEPS.map((n, i) => (
+                  <li key={n} className="flex items-center gap-1">
+                    <span className={cn("flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs", stepTone(i))}>
+                      {i < done ? <Check className="size-3" aria-hidden="true" /> : <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
+                      {n}
+                    </span>
+                    {i < 5 && <i className="h-px w-3 bg-bd2" aria-hidden="true" />}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="h-1.5 overflow-hidden rounded-full bg-b2" aria-hidden="true">
+                <div className="h-full origin-left rounded-full bg-ac transition-transform duration-500 ease-out" style={{ transform: `scaleX(${r.pct / 100})` }} />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4">
+                  <Button variant="primary" disabled={r.state !== "Awaiting approval"} onClick={runRpa}>Approve &amp; run bot</Button>
+                  <label className="flex items-center gap-2 text-xs text-mu">
+                    <Switch checked={r.fail} disabled={r.state !== "Awaiting approval"} onCheckedChange={setRpaFail} aria-label="Simulate identity mismatch" />
+                    Simulate identity mismatch
+                  </label>
+                </div>
+                <span className="text-xs tabular-nums text-mu">{r.pct}%</span>
+              </div>
+
+              {failed && (
+                <Panel className="bg-ers">
+                  <p className="text-er">Bot stopped at identity verification. No changes were made. The ticket is back with the agent for manual verification.</p>
+                </Panel>
+              )}
+            </Body>
           </Section>
+
           <Section title="Execution log">
-            <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Time</th><th>Step</th><th>Detail</th><th>Result</th></tr></thead>
-              <tbody>{r.log.map((l, i) => <tr key={i}><td>{l[0]}</td><td>{l[1]}</td><td className="text-mu">{l[2]}</td><td className={l[3] === "Failed" ? "text-er" : "text-ok"}>{l[3]}</td></tr>)}</tbody></table></div>
+            <div className="overflow-x-auto">
+              <table className="tbl">
+                <thead>
+                  <tr><th scope="col">Time</th><th scope="col">Step</th><th scope="col">Detail</th><th scope="col">Result</th></tr>
+                </thead>
+                <tbody>
+                  {r.log.map((l, i) => (
+                    <tr key={i}>
+                      <td className="nw tabular-nums">{l[0]}</td>
+                      <td className="nw">{l[1]}</td>
+                      <td className="text-mu">{l[2]}</td>
+                      <td><ResultBadge>{l[3]}</ResultBadge></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Section>
         </>
       )}

@@ -4,7 +4,7 @@ import { Lock } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Topbar from "@/components/Topbar";
 import Toaster from "@/components/Toaster";
-import { Section, Body } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/page";
 import { U, useApp } from "@/store";
 import { useLocal, useTheme } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -22,13 +22,49 @@ function Layout() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useLocal("cit-collapsed", false);
   const [dark, toggleTheme] = useTheme();
+  const { pathname } = useLocation();
+
+  // The mobile drawer owns the viewport while open: Esc closes it, the page
+  // behind it stops scrolling, and a route change puts it away.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   return (
-    <div className={cn("grid min-h-screen transition-[grid-template-columns]", collapsed ? "lg:grid-cols-[56px_1fr]" : "lg:grid-cols-[224px_1fr]")}>
-      {open && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
+    <div
+      className={cn(
+        "grid min-h-screen transition-[grid-template-columns] duration-300 ease-drawer",
+        collapsed ? "lg:grid-cols-[56px_1fr]" : "lg:grid-cols-[224px_1fr]"
+      )}
+    >
+      {open && (
+        <div
+          className="fixed inset-0 z-20 bg-[#09090B]/50 lg:hidden"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       <Sidebar open={open} collapsed={collapsed} onClose={() => setOpen(false)} />
       <div className="min-w-0">
-        <Topbar onMenu={() => setOpen(true)} onCollapse={() => setCollapsed(!collapsed)} collapsed={collapsed} dark={dark} toggleTheme={toggleTheme} />
-        <main className="mx-auto flex max-w-[1280px] flex-col gap-4 p-4 lg:p-5"><Outlet /></main>
+        <Topbar
+          onMenu={() => setOpen(true)}
+          onCollapse={() => setCollapsed(!collapsed)}
+          collapsed={collapsed}
+          dark={dark}
+          toggleTheme={toggleTheme}
+        />
+        <main className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 p-4 lg:p-5">
+          <Outlet />
+        </main>
       </div>
       <Toaster />
     </div>
@@ -37,11 +73,19 @@ function Layout() {
 
 /** RBAC route guard: allowed only if the role is listed AND the permission matrix (feature f) grants it. Denials are audit-logged. */
 function Guard({ roles, f, children }) {
-  const { role, can, log } = useApp(), { pathname } = useLocation(), ok = roles.includes(role) && can(f);
-  useEffect(() => { if (!ok) log(U[role][1], "Opened " + pathname, pathname, "Denied"); }, [ok, pathname]); // eslint-disable-line
+  const { role, can, log } = useApp(),
+    { pathname } = useLocation(),
+    ok = roles.includes(role) && can(f);
+  useEffect(() => {
+    if (!ok) log(U[role][1], "Opened " + pathname, pathname, "Denied");
+  }, [ok, pathname]); // eslint-disable-line
   if (ok) return children;
   return (
-    <Section title="Access restricted"><Body><p className="flex items-center gap-2 text-mu"><Lock className="size-4" />Your role can’t open this screen. The attempt was logged.</p></Body></Section>
+    <section className="min-w-0 rounded-lg border border-bd bg-sf">
+      <EmptyState icon={Lock} title="Access restricted">
+        Your role can’t open this screen. The attempt was written to the audit log.
+      </EmptyState>
+    </section>
   );
 }
 

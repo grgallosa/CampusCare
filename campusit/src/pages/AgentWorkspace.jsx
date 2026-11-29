@@ -1,31 +1,35 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Lock } from "lucide-react";
-import { Section, Body } from "@/components/ui/card";
+import { AlertTriangle, Lock, Minus, SearchX } from "lucide-react";
+import { Section, Body, Panel, Stat } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { AiBadge, Chip, PriorityBadge, StatusBadge } from "@/components/Badges";
-import { Sla, SlaBar, isRisk } from "@/components/Sla";
+import { Sla, SlaBar } from "@/components/Sla";
 import Lifecycle from "@/components/Lifecycle";
 import AiPanel from "@/components/AiPanel";
-import { IMP, M, RT, URG, piiOf, mask, isDone } from "@/lib/data";
+import { EmptyState, PageHeader } from "@/components/ui/page";
+import { IMP, RT, URG, piiOf, mask, isDone } from "@/lib/data";
 import { useApp } from "@/store";
 import { cn } from "@/lib/utils";
 
 /** Three columns: Queue | Ticket | SLA + AI Agent-Assist. Selected ticket lives in the URL (/agent/:id). */
 export default function AgentWorkspace() {
   const { tickets, gq, role, own } = useApp(), { id } = useParams();
-  const open = tickets.filter((t) => !isDone(t) && (role === "a" || own(t))), rows = [...open].sort((a, b) => a.p - b.p || a.end - b.end);
+  const open = tickets.filter((t) => !isDone(t) && (role === "a" || own(t)));
+  const rows = [...open].sort((a, b) => a.p - b.p || a.end - b.end);
   const sel = tickets.find((t) => t.id === id) || rows[0] || tickets[0];
+
   return (
     <>
-      <div className="grid items-start gap-4 lg:grid-cols-[264px_1fr] xl:grid-cols-[288px_1fr_316px]">
-        <Queue rows={rows} selId={sel.id} initial={gq} />
-        <TicketPanel t={sel} />
-        <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1"><SidePanel t={sel} /></div>
-      </div>
+      <PageHeader title="Agent Workspace" description="Queue, ticket detail and SLA in one view. Priority and SLA are derived from impact × urgency." />
+      <div className="grid items-start gap-4 lg:grid-cols-[280px_1fr] xl:grid-cols-[300px_1fr_320px]">
+      <Queue rows={rows} selId={sel.id} initial={gq} />
+      <TicketPanel t={sel} />
+      <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1"><SidePanel t={sel} /></div>
+    </div>
     </>
   );
 }
@@ -33,24 +37,63 @@ export default function AgentWorkspace() {
 function Queue({ rows, selId, initial }) {
   const [q, setQ] = useState(initial), [p, setP] = useState(""), [s, setS] = useState("");
   useEffect(() => setQ(initial), [initial]);
-  const list = rows.filter((t) => (!q || (t.id + t.issue + t.who).toLowerCase().includes(q.toLowerCase())) && (!p || "P" + t.p === p) && (!s || t.st === s));
+  const list = rows.filter(
+    (t) => (!q || (t.id + t.issue + t.who).toLowerCase().includes(q.toLowerCase())) && (!p || "P" + t.p === p) && (!s || t.st === s)
+  );
+  const filtered = q || p || s;
+
   return (
-    <Section>
-      <div className="flex flex-col gap-2 p-3">
-        <div className="flex gap-2">
-          <Input aria-label="Search tickets" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Select aria-label="Priority" className="w-24" value={p} onChange={(e) => setP(e.target.value)}><option value="">Priority</option>{[1, 2, 3, 4].map((n) => <option key={n}>P{n}</option>)}</Select>
-        </div>
-        <Select aria-label="Status" value={s} onChange={(e) => setS(e.target.value)}><option value="">All statuses</option>{["New", "Assigned", "In Progress", "Escalated"].map((x) => <option key={x}>{x}</option>)}</Select>
+    <Section className="lg:sticky lg:top-[68px]">
+      <div className="flex items-center justify-between gap-2 border-b border-bd px-3 py-2.5">
+        <h3>Queue</h3>
+        <span className="text-[11px] tabular-nums text-mu">{list.length} of {rows.length}</span>
       </div>
-      {list.map((t) => (
-        <Link key={t.id} to={`/agent/${t.id}`} className={cn("grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-bd px-3 py-2.5 hover:bg-b2", t.id === selId && "bg-acs")}>
-          <PriorityBadge p={t.p} short />
-          <span className="min-w-0 truncate"><b>{t.id.slice(5)}</b> <span className="text-mu">{t.issue}</span></span>
-          <Sla end={t.end} total={t.tot} />
-        </Link>
-      ))}
-      {!list.length && <p className="border-t border-bd px-3 py-3 text-mu">No tickets match.</p>}
+      <div className="flex flex-col gap-2 p-2.5">
+        <Input aria-label="Search tickets" placeholder="Search queue…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="grid grid-cols-2 gap-2">
+          <Select aria-label="Priority" value={p} onChange={(e) => setP(e.target.value)}>
+            <option value="">Priority</option>
+            {[1, 2, 3, 4].map((n) => <option key={n} value={`P${n}`}>{`P${n}`}</option>)}
+          </Select>
+          <Select aria-label="Status" value={s} onChange={(e) => setS(e.target.value)}>
+            <option value="">Status</option>
+            {["New", "Assigned", "In Progress", "Escalated"].map((x) => <option key={x}>{x}</option>)}
+          </Select>
+        </div>
+        {filtered && (
+          <Button size="sm" variant="ghost" onClick={() => { setQ(""); setP(""); setS(""); }}>Clear filters</Button>
+        )}
+      </div>
+      <div className="max-h-[calc(100vh-300px)] overflow-y-auto border-t border-bd">
+        {list.map((t) => (
+          <Link
+            key={t.id}
+            to={`/agent/${t.id}`}
+            aria-current={t.id === selId ? "true" : undefined}
+            className={cn(
+              "grid grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-bd px-3 py-2.5 last:border-0",
+              "transition-colors duration-150 hover:bg-b2",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foc",
+              t.id === selId && "bg-acs hover:bg-acs"
+            )}
+          >
+            <PriorityBadge p={t.p} short />
+            <span className="min-w-0">
+              <span className="flex items-baseline gap-1.5">
+                <b className="tabular-nums">#{t.id.split("-").pop()}</b>
+                <span className="truncate text-mu">{t.issue}</span>
+              </span>
+              <span className="mt-0.5 block truncate text-[11px] text-mt">{t.who} · {t.tier}</span>
+            </span>
+            <Sla end={t.end} total={t.tot} />
+          </Link>
+        ))}
+        {!list.length && (
+          <EmptyState icon={SearchX} title="No tickets match">
+            {filtered ? "Try clearing the filters." : "This queue is empty."}
+          </EmptyState>
+        )}
+      </div>
     </Section>
   );
 }
@@ -59,52 +102,128 @@ function TicketPanel({ t }) {
   const { genSummary, saveSummary, addNote, can, mine } = useApp();
   const [note, setNote] = useState(""), [edit, setEdit] = useState(false), [sv, setSv] = useState({});
   const s = t.sum;
+
+  const summaryRows = s
+    ? [["Issue", s.issue], ["Troubleshooting", s.tshoot], ["Resolution", s.resolution], ["Sentiment", s.sentiment], ["Follow-up", s.follow], ["Suggested note", s.note]]
+    : [];
+
   return (
     <Section>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bd px-4 py-3">
-        <div><h2 className="text-base font-semibold">{t.issue}</h2><p className="text-xs text-mu">{t.id} · {t.who}</p></div>
-        <div className="flex flex-wrap items-center gap-2"><PriorityBadge p={t.p} /><StatusBadge s={t.st} /><Button size="sm" disabled={!(can(8) && mine(t))} onClick={() => genSummary(t.id)}>ACW summary (1-click)</Button></div>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-bd px-4 py-3">
+        <div className="min-w-0">
+          <h2>{t.issue}</h2>
+          <p className="mt-0.5 text-xs text-mu">{t.id} · {t.who} · {t.loc}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PriorityBadge p={t.p} />
+          <StatusBadge s={t.st} />
+          <Button size="sm" disabled={!(can(8) && mine(t))} onClick={() => genSummary(t.id)}>ACW summary</Button>
+        </div>
       </div>
+
       {s && (
         <div className="px-4 pt-3">
-          <div className="flex flex-col gap-1 rounded-lg border border-bd bg-b2 p-3">
-            <div><AiBadge>AI summary · review before saving</AiBadge></div>
-            <p><b>Issue:</b> {s.issue}</p><p><b>Troubleshooting performed:</b> {s.tshoot}</p><p><b>Resolution:</b> {s.resolution}</p>
-            <p><b>Sentiment:</b> {s.sentiment}</p><p><b>Follow-up:</b> {s.follow}</p><p><b>Suggested note:</b> {s.note}</p>
-            <div className="mt-1 flex gap-2">
+          <Panel className="flex flex-col gap-2 bg-acs">
+            <div className="flex items-center justify-between gap-2">
+              <AiBadge>AI summary · review before saving</AiBadge>
+              {s.saved && <Chip c="#16A34A">Saved</Chip>}
+            </div>
+            <div className="flex flex-col gap-1">
+              {summaryRows.map(([k, v]) => (
+                <p key={k} className="text-[13px]"><span className="font-medium text-mu">{k}: </span>{v}</p>
+              ))}
+            </div>
+            <div className="mt-0.5 flex gap-2">
               <Button size="sm" onClick={() => { setSv({ issue: s.issue, tshoot: s.tshoot, resolution: s.resolution, follow: s.follow, note: s.note }); setEdit(true); }}>Edit</Button>
               <Button size="sm" variant="primary" onClick={() => saveSummary(t.id, {})}>{s.saved ? "Saved" : "Save"}</Button>
             </div>
-          </div>
+          </Panel>
           <Dialog open={edit} onOpenChange={setEdit}>
-            <DialogContent title="Edit summary">
-              <div className="flex flex-col gap-2">{[["issue", "Issue"], ["tshoot", "Troubleshooting performed"], ["resolution", "Resolution"], ["follow", "Follow-up"], ["note", "Suggested note"]].map(([k, l]) => <Field key={k} label={l}><Textarea rows={2} value={sv[k] || ""} onChange={(e) => setSv({ ...sv, [k]: e.target.value })} /></Field>)}</div>
-              <div className="mt-3 flex gap-2">
-                <Button variant="primary" onClick={() => { saveSummary(t.id, sv); setEdit(false); }}>Save</Button>
-                <DialogClose asChild><Button>Cancel</Button></DialogClose>
+            <DialogContent
+              title="Edit summary"
+              description="Correct the AI draft before it is saved to the ticket."
+              footer={
+                <>
+                  <DialogClose asChild><Button>Cancel</Button></DialogClose>
+                  <Button variant="primary" onClick={() => { saveSummary(t.id, sv); setEdit(false); }}>Save</Button>
+                </>
+              }
+            >
+              <div className="flex flex-col gap-2.5">
+                {[["issue", "Issue"], ["tshoot", "Troubleshooting performed"], ["resolution", "Resolution"], ["follow", "Follow-up"], ["note", "Suggested note"]].map(([k, l]) => (
+                  <Field key={k} label={l}><Textarea rows={2} value={sv[k] || ""} onChange={(e) => setSv({ ...sv, [k]: e.target.value })} /></Field>
+                ))}
               </div>
             </DialogContent>
           </Dialog>
         </div>
       )}
+
       <div className="px-4 pt-3"><Lifecycle status={t.st} /></div>
+
       <Tabs defaultValue="d" key={t.id} className="mt-2">
-        <TabsList>{[["d", "Description"], ["c", "Conversation"], ["n", "Notes"], ["a", "Activity"]].map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
-        <TabsContent value="d"><Body>
-          <div className="flex flex-wrap gap-x-8 gap-y-2">
-            <div><div className="text-xs text-mu">Requester</div>{t.who}</div><div><div className="text-xs text-mu">Assigned</div>{t.as}</div>
-            <div><div className="text-xs text-mu">Location</div>{t.loc}</div>
+        <TabsList>
+          {[["d", "Description"], ["c", "Conversation"], ["n", "Notes"], ["a", "Activity"]].map(([v, l]) => (
+            <TabsTrigger key={v} value={v}>{l}</TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="d">
+          <Body className="gap-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+              <Stat label="Requester">{t.who}</Stat>
+              <Stat label="Assigned">{t.as}</Stat>
+              <Stat label="Location">{t.loc}</Stat>
+              <Stat label="Category">{t.cat}</Stat>
+            </div>
+            <p className="border-t border-bd pt-3 text-pretty">{t.desc}</p>
+            {t.dev && <p className="text-xs text-mu">Device: {t.dev}</p>}
+            {t.att && <p className="text-xs text-mu">Attachment: {t.att}</p>}
             <PiiField t={t} />
-          </div>
-          <p>{t.desc}</p>{t.dev && <p className="text-xs text-mu">Device: {t.dev}</p>}{t.att && <p className="text-xs text-mu">Attachment: {t.att}</p>}
-        </Body></TabsContent>
-        <TabsContent value="c"><Body>{t.msgs.map((m, i) => <p key={i}><b>{m[0]}</b> <span className="text-xs text-mu">{m[1]}</span><br />{m[2]}</p>)}{!t.msgs.length && <p className="text-mu">No messages yet.</p>}</Body></TabsContent>
-        <TabsContent value="n"><Body>
-          {t.notes.map((n, i) => <p key={i} className="rounded-lg border border-bd bg-b2 p-2">{n}</p>)}{!t.notes.length && <p className="text-mu">No notes.</p>}
-          <div className="flex gap-2"><Input aria-label="Internal note" placeholder="Add internal note..." value={note} onChange={(e) => setNote(e.target.value)} />
-            <Button disabled={!mine(t)} onClick={() => { if (note.trim()) { addNote(t.id, note.trim()); setNote(""); } }}>Add</Button></div>
-        </Body></TabsContent>
-        <TabsContent value="a"><Body className="gap-0">{t.act.map((a, i) => <p key={i} className="border-l border-bd2 pb-3 pl-4"><span className="text-xs text-mu">{a[0]}</span> {a[1]}</p>)}</Body></TabsContent>
+          </Body>
+        </TabsContent>
+
+        <TabsContent value="c">
+          <Body className="gap-2">
+            {t.msgs.length ? t.msgs.map((m, i) => (
+              <div key={i} className="rounded-md bg-b2 px-3 py-2">
+                <div className="text-[11px] text-mu">{m[0]} · {m[1]}</div>
+                <p className="mt-0.5 text-pretty">{m[2]}</p>
+              </div>
+            )) : <p className="text-mu">No messages yet.</p>}
+          </Body>
+        </TabsContent>
+
+        <TabsContent value="n">
+          <Body className="gap-2">
+            {t.notes.length ? t.notes.map((n, i) => (
+              <p key={i} className="rounded-md bg-b2 px-3 py-2 text-pretty">{n}</p>
+            )) : <p className="text-mu">No internal notes yet.</p>}
+            <div className="mt-1 flex gap-2">
+              <Input
+                aria-label="Internal note"
+                placeholder="Add an internal note…"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && note.trim()) { addNote(t.id, note.trim()); setNote(""); } }}
+              />
+              <Button disabled={!mine(t) || !note.trim()} onClick={() => { addNote(t.id, note.trim()); setNote(""); }}>Add</Button>
+            </div>
+          </Body>
+        </TabsContent>
+
+        <TabsContent value="a">
+          <Body className="gap-0">
+            <ol className="flex flex-col">
+              {t.act.map((a, i) => (
+                <li key={i} className="flex gap-3 pb-3 last:pb-0">
+                  <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-bd2" aria-hidden="true" />
+                  <p className="text-pretty"><span className="text-xs tabular-nums text-mu">{a[0]}</span> {a[1]}</p>
+                </li>
+              ))}
+            </ol>
+          </Body>
+        </TabsContent>
       </Tabs>
     </Section>
   );
@@ -112,37 +231,111 @@ function TicketPanel({ t }) {
 
 /** Escalation rule: Tier 1 → Tier 2 when impact is broad, half the resolution time is gone, or elevated access is needed. */
 function SidePanel({ t }) {
-  const { rerate, escalate, toggleElev, resolve, triggerRpa, confirmTriage, claim, own, mine, me, can } = useApp(), nav = useNavigate();
+  const { rerate, escalate, toggleElev, resolve, triggerRpa, confirmTriage, claim, own, mine, me, can } = useApp();
+  const nav = useNavigate();
   const res = isDone(t), canWork = can(8) && mine(t), canRpa = can(5) && mine(t);
-  const crit = [["Impact is department, building or campus", t.imp < 2], ["Half the resolution time used", (Date.now() - t.t0) / (t.end - t.t0) >= 0.5], ["Needs elevated access", t.elev], ["SLA breached", Date.now() > t.end]];
+  const crit = [
+    ["Impact is department, building or campus", t.imp < 2],
+    ["Half the resolution time is used", (Date.now() - t.t0) / (t.end - t.t0) >= 0.5],
+    ["Needs elevated access", t.elev],
+    ["SLA already breached", Date.now() > t.end],
+  ];
+
   return (
     <>
       <Section title="SLA">
-        <Body className="gap-2">
-          <div className="flex items-center justify-between"><span className="text-mu">Response</span>{t.resp ? <b className="text-ok">Responded</b> : <Sla end={t.rend} total={RT[t.p]} long />}</div>
-          {!t.resp && <SlaBar end={t.rend} total={RT[t.p]} />}
-          <div className="flex items-center justify-between"><span className="text-mu">Resolution</span><Sla end={t.end} total={t.tot} long /></div>
-          <SlaBar end={t.end} total={t.tot} />
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Impact"><Select disabled={!(can(3) && mine(t))} value={t.imp} onChange={(e) => rerate(t.id, +e.target.value, t.urg)}>{IMP.map((n, i) => <option key={n} value={i}>{n}</option>)}</Select></Field>
-            <Field label="Urgency"><Select disabled={!(can(3) && mine(t))} value={t.urg} onChange={(e) => rerate(t.id, t.imp, +e.target.value)}>{URG.map((n, i) => <option key={n} value={i}>{n}</option>)}</Select></Field>
+        <Body className="gap-3">
+          <div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-mu">Response</span>
+              {t.resp ? <b className="text-ok">Responded</b> : <Sla end={t.rend} total={RT[t.p]} long />}
+            </div>
+            <SlaBar end={t.rend} total={RT[t.p]} className="mt-1.5" />
           </div>
-          <p className="text-xs text-mu"><PriorityBadge p={t.p} short /> set by impact × urgency · {t.tier} Support · {t.cat}</p>
-          {!t.triaged && <div className="flex flex-wrap items-center gap-2"><Chip c="#D97706">Requester-suggested priority</Chip><Button size="sm" disabled={!(can(3) && mine(t))} onClick={() => confirmTriage(t.id)}>Confirm P{t.p}</Button></div>}
+          <div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-mu">Resolution</span>
+              <Sla end={t.end} total={t.tot} long />
+            </div>
+            <SlaBar end={t.end} total={t.tot} className="mt-1.5" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 border-t border-bd pt-3">
+            <Field label="Impact">
+              <Select disabled={!(can(3) && mine(t))} value={t.imp} onChange={(e) => rerate(t.id, +e.target.value, t.urg)}>
+                {IMP.map((n, i) => <option key={n} value={i}>{n}</option>)}
+              </Select>
+            </Field>
+            <Field label="Urgency">
+              <Select disabled={!(can(3) && mine(t))} value={t.urg} onChange={(e) => rerate(t.id, t.imp, +e.target.value)}>
+                {URG.map((n, i) => <option key={n} value={i}>{n}</option>)}
+              </Select>
+            </Field>
+          </div>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-mu">
+            <PriorityBadge p={t.p} short /> from impact × urgency · {t.tier} Support
+          </p>
+          {!t.triaged && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip c="#D97706">Requester-suggested</Chip>
+              <Button size="sm" disabled={!(can(3) && mine(t))} onClick={() => confirmTriage(t.id)}>Confirm P{t.p}</Button>
+            </div>
+          )}
         </Body>
       </Section>
+
       <AiPanel t={t} />
-      <Section>
-        <Body>
-          {own(t) && !res && t.as !== me && <Button size="sm" variant="primary" onClick={() => claim(t.id)}>Claim ticket</Button>}
-          {!mine(t) && !res && <p className="text-xs text-mu"><Lock className="mr-1 inline size-3" />{own(t) ? "Claim this ticket to act on it." : `Read-only: this ticket is owned by ${t.tier}.`}</p>}
-          <p className="text-xs text-mu">Escalate to Tier 2 when:</p>
-          {crit.map(([l, v]) => <p key={l}>{v ? <span className="text-wr">▲</span> : "○"} {l}</p>)}
-          <div><Button size="sm" onClick={() => toggleElev(t.id)}>{t.elev ? "Clear" : "Flag"} elevated access</Button></div>
-          {crit.some((c) => c[1]) && t.tier === "Tier 1" && <div><Chip c="#D97706">Escalation recommended</Chip></div>}
-          <Button disabled={!canWork || t.tier === "Tier 2" || res} onClick={() => escalate(t.id)}>Escalate to Tier 2</Button>
-          {canRpa ? <Button disabled={t.cat !== "Account & Password" || res} onClick={() => { triggerRpa(t.id); nav("/rpa"); }}>{t.cat === "Account & Password" ? "Trigger password-reset bot" : "RPA not eligible (password resets only)"}</Button> : <Button disabled><Lock className="size-3" />RPA not permitted for your role</Button>}
-          <Button variant="primary" disabled={res || !canWork || !t.sum?.saved} onClick={() => resolve(t.id)}>{res ? "Resolved" : t.sum?.saved ? "Resolve & close" : "Save ACW summary to close"}</Button>
+
+      <Section title="Actions">
+        <Body className="gap-3">
+          {own(t) && !res && t.as !== me && (
+            <Button size="sm" variant="primary" onClick={() => claim(t.id)}>Claim ticket</Button>
+          )}
+          {!mine(t) && !res && (
+            <p className="flex items-start gap-1.5 text-xs text-mu">
+              <Lock className="mt-px size-3 shrink-0" aria-hidden="true" />
+              {own(t) ? "Claim this ticket to act on it." : `Read-only — this ticket belongs to ${t.tier}.`}
+            </p>
+          )}
+
+          <div className="border-t border-bd pt-3">
+            <p className="mb-1.5 text-xs font-medium text-mu">Escalate to Tier 2 when</p>
+            <ul className="flex flex-col gap-1">
+              {crit.map(([label, on]) => (
+                <li key={label} className={cn("flex items-start gap-1.5 text-xs", on ? "text-tx" : "text-mt")}>
+                  {on ? (
+                    <AlertTriangle className="mt-px size-3.5 shrink-0 text-wr" aria-hidden="true" />
+                  ) : (
+                    <Minus className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  {label}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => toggleElev(t.id)}>{t.elev ? "Clear flag" : "Flag elevated access"}</Button>
+              <Button size="sm" disabled={!canWork || t.tier === "Tier 2" || res} onClick={() => escalate(t.id)}>Escalate</Button>
+            </div>
+          </div>
+
+          <div className="border-t border-bd pt-3">
+            <Button
+              size="sm"
+              className="w-full"
+              disabled={!canRpa || t.cat !== "Account & Password" || res}
+              onClick={() => { triggerRpa(t.id); nav("/rpa"); }}
+            >
+              {t.cat === "Account & Password" ? "Trigger password-reset bot" : "RPA applies to password resets only"}
+            </Button>
+            {!canRpa && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-mt">
+                <Lock className="size-3" aria-hidden="true" /> RPA isn’t permitted for your role.
+              </p>
+            )}
+          </div>
+
+          <Button variant="primary" className="w-full" disabled={res || !canWork || !t.sum?.saved} onClick={() => resolve(t.id)}>
+            {res ? "Resolved" : t.sum?.saved ? "Resolve & close" : "Save ACW summary to close"}
+          </Button>
         </Body>
       </Section>
     </>
@@ -153,12 +346,23 @@ function SidePanel({ t }) {
 function PiiField({ t }) {
   const { can, rev, reveal } = useApp(), [why, setWhy] = useState(""), p = piiOf(t), shown = rev[t.id];
   return (
-    <div>
-      <div className="text-xs text-mu">Contact (RA 10173)</div>
-      {shown ? <>{p.email} · {p.phone} · {p.sid} <Chip c="#D97706">Revealed · logged</Chip></> : <>{mask.email(p.email)} · {mask.phone(p.phone)} · {mask.sid(p.sid)} <Chip c="#16A34A">PII masked</Chip></>}
-      {!shown && (can(9)
-        ? <div className="mt-1 flex gap-1"><Input aria-label="Reason to reveal" placeholder="Reason to reveal (required)" value={why} onChange={(e) => setWhy(e.target.value)} /><Button size="sm" onClick={() => why.trim() && reveal(t.id, why.trim())}>Reveal</Button></div>
-        : <p className="text-xs text-mu"><Lock className="mr-1 inline size-3" />Reveal requires Tier 2</p>)}
-    </div>
+    <Panel className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-mu">Contact · RA 10173</span>
+        {shown ? <Chip c="#D97706">Revealed · logged</Chip> : <Chip c="#16A34A">Masked</Chip>}
+      </div>
+      <p className="tabular-nums">
+        {shown ? `${p.email} · ${p.phone} · ${p.sid}` : `${mask.email(p.email)} · ${mask.phone(p.phone)} · ${mask.sid(p.sid)}`}
+      </p>
+      {!shown &&
+        (can(9) ? (
+          <div className="flex gap-2">
+            <Input aria-label="Reason to reveal" placeholder="Reason to reveal (required)" value={why} onChange={(e) => setWhy(e.target.value)} />
+            <Button size="sm" disabled={!why.trim()} onClick={() => reveal(t.id, why.trim())}>Reveal</Button>
+          </div>
+        ) : (
+          <p className="flex items-center gap-1 text-xs text-mt"><Lock className="size-3" aria-hidden="true" /> Revealing contact details requires Tier 2.</p>
+        ))}
+    </Panel>
   );
 }

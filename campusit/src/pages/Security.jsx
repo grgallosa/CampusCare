@@ -1,12 +1,15 @@
-import { Section } from "@/components/ui/card";
-import { Chip } from "@/components/Badges";
+import { Check, Lock, Minus } from "lucide-react";
+import { Section, Body } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page";
+import { Chip, ResultBadge } from "@/components/Badges";
 import { PF, RL } from "@/lib/data";
 import { useApp } from "@/store";
-import { Lock } from "lucide-react";
 
 const LOGINS = [
-  ["g••••••@student.edu", "Sign in", "Chrome · Windows", "10:31 AM", "Success"], ["m••••••@campus.edu", "Sign in", "Edge · Windows", "09:58 AM", "Success"],
-  ["j•••••@student.edu", "Sign in", "Safari · iOS", "09:12 AM", "Failed (3 attempts)"], ["r•••••@campus.edu", "Role check", "Chrome · macOS", "08:47 AM", "Success"],
+  ["g••••••@student.edu", "Sign in", "Chrome · Windows", "10:31 AM", "Success"],
+  ["m••••••@campus.edu", "Sign in", "Edge · Windows", "09:58 AM", "Success"],
+  ["j•••••@student.edu", "Sign in", "Safari · iOS", "09:12 AM", "Failed (3 attempts)"],
+  ["r•••••@campus.edu", "Role check", "Chrome · macOS", "08:47 AM", "Success"],
 ];
 
 /** Data Privacy Act of 2012 (RA 10173), Sec. 11 general principles. */
@@ -18,28 +21,114 @@ const PRINCIPLES = [
 
 export default function Security() {
   const { audit, perm } = useApp();
+
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h1>Security</h1><p className="text-mu">Privacy and access controls under RA 10173 (Data Privacy Act).</p></div>
-        <div className="flex flex-wrap gap-2"><Chip c="#16A34A">PII Protected</Chip><Chip c="#2563EB">RBAC Enabled</Chip><Chip c="#2563EB">Access Logged</Chip></div>
-      </div>
+      <PageHeader
+        title="Security"
+        description="Privacy and access controls under RA 10173 (Data Privacy Act)."
+        actions={
+          <>
+            <Chip c="#16A34A">PII protected</Chip>
+            <Chip c="#2563EB">RBAC enabled</Chip>
+            <Chip c="#2563EB">Access logged</Chip>
+          </>
+        }
+      />
+
       <Section title="RA 10173 principles applied">
-        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Principle</th><th>What it means</th><th>How CampusCare applies it</th></tr></thead>
-          <tbody>{PRINCIPLES.map((r) => <tr key={r[0]}><td><b>{r[0]}</b></td><td className="text-mu">{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table></div>
+        <div className="divide-y divide-bd">
+          {PRINCIPLES.map(([name, means, how]) => (
+            <div key={name} className="grid gap-1 px-4 py-3 sm:grid-cols-[150px_1fr] sm:gap-4">
+              <h4 className="text-[13px] font-semibold">{name}</h4>
+              <div className="flex flex-col gap-1">
+                <p className="text-mu">{means}</p>
+                <p className="text-pretty"><span className="text-mt">In CampusCare: </span>{how}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </Section>
-      <Section title="RBAC">
-        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Feature</th>{RL.map((r) => <th key={r}>{r}</th>)}</tr></thead>
-          <tbody>{PF.map((f, i) => <tr key={f}><td>{f}</td>{perm[i].map((v, j) => <td key={j}>{v ? <span className="text-ok">✓ Allowed</span> : <Lock className="size-3 text-mu" aria-label="Locked" />}</td>)}</tr>)}</tbody></table></div>
+
+      <Section title="Role-based access control" description="Each role gets only the permissions it needs. Admin can change this in Users & Roles.">
+        <div className="overflow-x-auto">
+          <table className="tbl">
+            <thead>
+              <tr><th scope="col">Feature</th>{RL.map((r) => <th key={r} scope="col" className="text-center">{r}</th>)}</tr>
+            </thead>
+            <tbody>
+              {PF.map((f, i) => (
+                <tr key={f}>
+                  <td className="nw">{f}</td>
+                  {perm[i].map((v, j) => (
+                    <td key={j} className="text-center">
+                      {v ? (
+                        <Check className="mx-auto size-3.5 text-ok" aria-label="Allowed" />
+                      ) : (
+                        <Minus className="mx-auto size-3.5 text-mt" aria-label="Not allowed" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Body className="flex-row flex-wrap items-center gap-4 border-t border-bd py-2.5 text-xs text-mu">
+          <span className="flex items-center gap-1.5"><Check className="size-3.5 text-ok" aria-hidden="true" /> Allowed</span>
+          <span className="flex items-center gap-1.5"><Minus className="size-3.5 text-mt" aria-hidden="true" /> Not allowed</span>
+        </Body>
       </Section>
-      <Section title="Audit logs and access events">
-        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>User</th><th>Action</th><th>Resource</th><th>Time</th><th>Result</th></tr></thead>
-          <tbody>{audit.slice(0, 12).map((a, i) => <tr key={i}><td>{a[0]}</td><td>{a[1]}</td><td className="text-mu">{a[2]}</td><td>{a[3]}</td><td className={a[4] === "Denied" || a[4] === "Blocked" ? "text-er" : "text-ok"}>{a[4]}</td></tr>)}</tbody></table></div>
-      </Section>
-      <Section title="Login and activity history">
-        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>User</th><th>Event</th><th>Device</th><th>Time</th><th>Result</th></tr></thead>
-          <tbody>{LOGINS.map((a, i) => <tr key={i}><td>{a[0]}</td><td>{a[1]}</td><td className="text-mu">{a[2]}</td><td>{a[3]}</td><td className={a[4] === "Success" ? "text-ok" : "text-er"}>{a[4]}</td></tr>)}</tbody></table></div>
-      </Section>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Section title="Audit log" description="Every ticket action, denial and PII reveal.">
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead>
+                <tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Resource</th><th scope="col">Time</th><th scope="col">Result</th></tr>
+              </thead>
+              <tbody>
+                {audit.slice(0, 12).map((a, i) => (
+                  <tr key={i}>
+                    <td className="nw">{a[0]}</td>
+                    <td>{a[1]}</td>
+                    <td className="nw text-mu">{a[2]}</td>
+                    <td className="nw tabular-nums">{a[3]}</td>
+                    <td className="nw"><ResultBadge>{a[4]}</ResultBadge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+
+        <Section title="Login and activity history">
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead>
+                <tr><th scope="col">User</th><th scope="col">Event</th><th scope="col">Device</th><th scope="col">Time</th><th scope="col">Result</th></tr>
+              </thead>
+              <tbody>
+                {LOGINS.map((a, i) => (
+                  <tr key={i}>
+                    <td className="nw">{a[0]}</td>
+                    <td>{a[1]}</td>
+                    <td className="nw text-mu">{a[2]}</td>
+                    <td className="nw tabular-nums">{a[3]}</td>
+                    <td className="nw"><ResultBadge>{a[4]}</ResultBadge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Body className="border-t border-bd">
+            <p className="flex items-start gap-1.5 text-xs text-mu">
+              <Lock className="mt-px size-3 shrink-0" aria-hidden="true" />
+              Repeated failed sign-ins lock the account after 3 attempts. Every event above is retained for the audit period.
+            </p>
+          </Body>
+        </Section>
+      </div>
     </>
   );
 }

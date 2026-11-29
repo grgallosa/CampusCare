@@ -1,4 +1,6 @@
 import { Section } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page";
+import { RaidBadge, ResultBadge } from "@/components/Badges";
 
 const RAID = [
   ["Risk", "AI suggests a wrong fix or priority", "Medium / High", "AI Specialist", "Agent must Accept, Edit or Ignore; confidence and KB source shown; ignored suggestions logged", "Mitigated"],
@@ -14,13 +16,49 @@ const RAID = [
   ["Dependency", "Campus SSO and ticketing integration", "n/a", "Project Manager", "Needed for real user data", "Planned"],
   ["Dependency", "LLM provider with a data-processing agreement (RA 10173)", "n/a", "Compliance Auditor", "Select provider before production", "Planned"],
 ];
-const T = ({ head, rows }) => <div className="overflow-x-auto"><table className="tbl"><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={j > 1 ? "text-mu" : ""}>{c}</td>)}</tr>)}</tbody></table></div>;
+
+const TYPES = ["Risk", "Assumption", "Issue", "Dependency"];
 
 export default function Governance() {
+  const counts = TYPES.map((t) => [t, RAID.filter((r) => r[0] === t).length]);
+
   return (
     <>
-      <div><h1>RAID log</h1><p className="text-mu">Risks, assumptions, issues and dependencies.</p></div>
-      <Section title="RAID log"><T head={["Type", "Item", "Likelihood / Impact", "Owner", "Mitigation / Action", "Status"]} rows={RAID} /></Section>
+      <PageHeader title="RAID log" description="Risks, assumptions, issues and dependencies — each with an owner and a mitigation." />
+
+      <div className="flex flex-wrap gap-2">
+        {counts.map(([t, n]) => (
+          <span key={t} className="inline-flex items-center gap-2 rounded-lg border border-bd bg-sf px-3 py-1.5">
+            <RaidBadge>{t}</RaidBadge>
+            <b className="tabular-nums">{n}</b>
+          </span>
+        ))}
+      </div>
+
+      <Section title="RAID log">
+        <div className="overflow-x-auto">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Type</th><th scope="col">Item</th><th scope="col">Likelihood / Impact</th>
+                <th scope="col">Owner</th><th scope="col">Mitigation / Action</th><th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RAID.map((r, i) => (
+                <tr key={i}>
+                  <td className="nw"><RaidBadge>{r[0]}</RaidBadge></td>
+                  <td className="min-w-[22ch] font-medium">{r[1]}</td>
+                  <td className="nw text-mu">{r[2]}</td>
+                  <td className="nw text-mu">{r[3]}</td>
+                  <td className="min-w-[30ch] text-mu">{r[4]}</td>
+                  <td className="nw"><ResultBadge>{r[5]}</ResultBadge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </>
   );
 }
