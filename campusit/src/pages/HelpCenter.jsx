@@ -41,7 +41,7 @@ export default function HelpCenter() {
             <p className="max-w-[72ch] px-4 pb-3 text-mu">{t.body}</p>
           </details>
         ))}
-        {!list.length && <p className="px-4 py-3 text-mu">No matching guides. <Button variant="link" onClick={() => setSeed({ text: q || "help", n: Date.now() })}>Ask CampusIT AI</Button></p>}
+        {!list.length && <p className="px-4 py-3 text-mu">No matching guides. <Button variant="link" onClick={() => setSeed({ text: q || "help", n: Date.now() })}>Ask CampusCare AI</Button></p>}
       </Section>
     </>
   );

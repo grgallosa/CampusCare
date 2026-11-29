@@ -9,7 +9,7 @@ export const useApp = () => useContext(Ctx);
 export function AppProvider({ children, initialRole = "s" }) {
   const [role, setRole] = useState(initialRole);
   const [tickets, setTickets] = useState(seedTickets);
-  const [notes, setNotes] = useState(["Welcome to CampusIT"]);
+  const [notes, setNotes] = useState(["Welcome to CampusCare"]);
   const [audit, setAudit] = useState(seedAudit);
   const [perm, setPerm] = useState(PERM0);
   const [users, setUsers] = useState(USERS);

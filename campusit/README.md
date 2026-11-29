@@ -1,4 +1,4 @@
-# CampusIT — Smart Campus IT Support (frontend prototype)
+# CampusCare — Smart Campus IT Support (frontend prototype)
 
 React + Vite + Tailwind CSS + shadcn-style components (Radix UI) + Lucide + React Router + Recharts.
 No backend: all data is in memory (`src/store.jsx`), seeded from `src/lib/data.js`.

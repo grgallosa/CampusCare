@@ -26,7 +26,7 @@ export default function Security() {
         <div className="flex flex-wrap gap-2"><Chip c="#16A34A">PII Protected</Chip><Chip c="#2563EB">RBAC Enabled</Chip><Chip c="#2563EB">Access Logged</Chip></div>
       </div>
       <Section title="RA 10173 principles applied">
-        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Principle</th><th>What it means</th><th>How CampusIT applies it</th></tr></thead>
+        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Principle</th><th>What it means</th><th>How CampusCare applies it</th></tr></thead>
           <tbody>{PRINCIPLES.map((r) => <tr key={r[0]}><td><b>{r[0]}</b></td><td className="text-mu">{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table></div>
       </Section>
       <Section title="PII masking (example of fields masked on every ticket)"><Metrics items={[["Email", "g••••••@student.edu"], ["Phone", "09•••••••21"], ["Student ID", "••••4821"]]} /></Section>

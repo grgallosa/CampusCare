@@ -15,7 +15,7 @@ export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleThem
     <header className="sticky top-0 z-10 flex h-[52px] items-center gap-2 border-b border-bd bg-bg px-3 lg:px-5">
       <Button size="icon" className="lg:hidden" aria-label="Open menu" onClick={onMenu}><Menu className="size-4" /></Button>
       <Button size="icon" className="hidden lg:inline-flex" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={onCollapse}><PanelLeft className="size-4" /></Button>
-      <div className="min-w-0 flex-1 truncate text-mu">CampusIT / <b className="font-medium text-tx">{here?.label || "Help Center"}</b></div>
+      <div className="min-w-0 flex-1 truncate text-mu">CampusCare / <b className="font-medium text-tx">{here?.label || "Help Center"}</b></div>
       <div className="relative hidden md:block">
         <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-mu" />
         <Input aria-label="Search" className="w-52 pl-8" placeholder="Search tickets and guides..."
