@@ -1,5 +1,4 @@
-import { Section, Body } from "@/components/ui/card";
-import { Chip } from "@/components/Badges";
+import { Section } from "@/components/ui/card";
 
 const RAID = [
   ["Risk", "AI suggests a wrong fix or priority", "Medium / High", "AI Specialist", "Agent must Accept, Edit or Ignore; confidence and KB source shown; ignored suggestions logged", "Mitigated"],
@@ -20,18 +19,8 @@ const T = ({ head, rows }) => <div className="overflow-x-auto"><table className=
 export default function Governance() {
   return (
     <>
-      <div><h1>RAID log &amp; AI disclosure</h1><p className="text-mu">Risks, assumptions, issues and dependencies, plus how AI is used and controlled.</p></div>
+      <div><h1>RAID log</h1><p className="text-mu">Risks, assumptions, issues and dependencies.</p></div>
       <Section title="RAID log"><T head={["Type", "Item", "Likelihood / Impact", "Owner", "Mitigation / Action", "Status"]} rows={RAID} /></Section>
-      <Section title="AI use in this product">
-        <Body className="gap-1">
-          <p>Tier 0 chat: keyword rules mapped to Knowledge Base articles (simulated). Agent-Assist and ACW summary: pre-written sample outputs per ticket (simulated LLM).</p>
-          <p>Safeguards: AI content is always labelled; agents Accept, Edit or Ignore; nothing is sent or saved without a human click; the ACW summary must be reviewed and saved before a ticket can close; every AI decision is audit-logged.</p>
-        </Body>
-      </Section>
-      <Section title="AI tools used by the team (handout disclosure)">
-        <T head={["Tool", "Used for", "Reviewed by"]} rows={[["TEAM TO COMPLETE", "e.g. drafting mock tickets, reviewing code", "Member name"], ["TEAM TO COMPLETE", "e.g. UI brainstorming", "Member name"]]} />
-        <p className="px-4 py-2"><Chip c="#D97706">Replace the placeholders above with the tools your team actually used</Chip></p>
-      </Section>
     </>
   );
 }
