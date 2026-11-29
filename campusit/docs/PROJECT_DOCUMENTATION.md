@@ -70,7 +70,7 @@ campusit/
 │       ├── Rpa.jsx            # simulated RPA workflow
 │       ├── Security.jsx       # RA 10173 + RBAC + audit log
 │       ├── UsersRoles.jsx     # permission matrix + user roles
-│       └── Governance.jsx     # RAID log + AI disclosure
+│       └── Governance.jsx     # RAID log
 └── docs/                      # (this folder) extended docs
 ```
 
@@ -172,7 +172,7 @@ RA 10173 principles, PII masking example, RBAC matrix, audit log, login history.
 Permission matrix (toggles) + user list with role assignment. Every change audit-logged.
 
 ### Governance (`/governance`)
-RAID log + AI disclosure + team AI-tools disclosure (placeholders to fill in).
+RAID log (risks, assumptions, issues, dependencies).
 
 ## 8. Simulated RPA (password-reset bot)
 
@@ -225,7 +225,7 @@ Seed data lives in `src/lib/data.js`: 6 tickets (after removals), 4 audit entrie
 3. **Tier 1 Agent**: open CIT-2026-1039 (password reset) → *Claim* → *Trigger password-reset bot* → *Approve & run* (try *Simulate identity mismatch* for the failure path) → *ACW summary (1-click)* → *Save* → *Resolve & close*.
 4. **Tier 2 Agent**: sees only Tier 2 tickets → *Claim* → act → resolve. *Reveal* masked PII needs a typed reason (audit-logged).
 5. **Student** → My Tickets → open resolved ticket → *Yes, close ticket* (or *No, reopen*).
-6. **Admin**: read-only on tickets; Users & Roles (toggle a permission and watch access change), Security, RAID & AI Disclosure. Open `/#/security` as Student to see a logged denial.
+6. **Admin**: read-only on tickets; Users & Roles (toggle a permission and watch access change), Security, RAID log. Open `/#/security` as Student to see a logged denial.
 
 Role switching is done via the **Demo role** dropdown in the top bar.
 
@@ -248,7 +248,6 @@ Role switching is done via the **Demo role** dropdown in the top bar.
 - Business-hours SLA clocks + SLA pause on "waiting on customer".
 - Code splitting, form validation, confirmations, undo.
 - Ownership checks on ticket routes; session timeout; consent/retention/DSR flows.
-- Replace placeholder team AI-tools disclosure in Governance.
 
 ---
 
