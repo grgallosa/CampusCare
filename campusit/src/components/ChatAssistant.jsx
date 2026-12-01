@@ -127,7 +127,7 @@ export default function ChatAssistant({ seed }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-mu">Try</span>
           {SUGGEST.map((q) => <Button key={q} size="sm" onClick={() => ask(q)}>{q}</Button>)}
-          <Button size="sm" variant="ghost" onClick={() => { setDraft(""); setDone(null); setOut("esc"); }}>Create a ticket</Button>
+          <Button size="sm" onClick={() => { setDraft(""); setDone(null); setOut("esc"); }}>Create a ticket</Button>
         </div>
 
         <div className="flex gap-2">
