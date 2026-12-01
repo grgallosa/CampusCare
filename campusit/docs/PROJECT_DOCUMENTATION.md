@@ -163,7 +163,7 @@ Three columns: **Queue** (search/filter by priority & status), **Ticket** (descr
 Priority matrix (impact × urgency), SLA targets & routing table, per-ticket remaining/progress/health table.
 
 ### RPA Workflows (`/rpa`)
-Simulated password-reset bot: rules, 6-step pipeline, approve & run, identity-mismatch failure toggle, execution log.
+Simulated password-reset bot: rules, 7-step pipeline with two checks, approve & run, two demo failure toggles (identity mismatch; reset limit / suspended account), execution log.
 
 ### Security (`/security`)
 RA 10173 principles, PII masking example, RBAC matrix, audit log, login history.
@@ -179,11 +179,24 @@ RAID log (risks, assumptions, issues, dependencies).
 Rules (`Rpa.jsx`):
 1. Trigger: category is "Account & Password" and ticket not resolved.
 2. Check 1: student ID + registered phone match the account record.
-3. Check 2: ≤ 2 resets in the last 24 h; account not suspended.
+3. Check 2: no more than 2 resets in the last 24 h; account active (not suspended).
 4. Human control: an agent must approve before any credential changes.
 5. Exception: any failed check stops the bot, changes nothing, returns the ticket to the agent.
 
-Flow: trigger from a password-reset ticket → opens `/rpa` → "Approve & run" → 6 steps animate (700 ms each) → on success the ticket is marked `rpa: true` and moved to In Progress; on identity mismatch the bot stops at step 2 and logs a "Blocked" entry. A demo toggle simulates the failure branch.
+Pipeline (7 steps, `RPA_STEPS` / `RPA_DET` in `src/lib/data.js`):
+1. Ticket received — password-reset rule matched.
+2. Identity verification (Check 1) — student ID + registered phone match.
+3. Reset limit and account status (Check 2) — no more than 2 resets in 24 hours; account active.
+4. Credential reset — temporary credential issued (scoped).
+5. System update — account system updated.
+6. User notification — email sent to requester.
+7. Ticket updated — activity logged on ticket.
+
+Flow: trigger from a password-reset ticket → opens `/rpa` → "Approve & run" → 7 steps animate (700 ms each) → on success the ticket is marked `rpa: true` and moved to In Progress. Two demo toggles simulate the failure paths (only one may be on at a time; both are enabled only while the run is "Awaiting approval"):
+- **Check 1 — identity mismatch:** the bot stops at step 2, logs a "Failed" row, and records a "Blocked" audit entry.
+- **Check 2 — reset limit or account status:** the bot passes Check 1, stops at step 3, logs a "Failed" row, and records a "Blocked" audit entry.
+
+In both failure paths the bot changes nothing, the ticket stays with the agent, and the page shows the matching stop message with the failed step highlighted in red.
 
 ## 9. AI Agent-Assist
 
@@ -222,7 +235,7 @@ Seed data lives in `src/lib/data.js`: 6 tickets (after removals), 4 audit entrie
 
 1. **Student**: Help Center → chat "I can't connect to campus Wi-Fi" → *Still not working* → fill form → ticket created in Tier 1 queue (requester-suggested priority).
 2. **Tier 1 Agent**: Agent Workspace → open the new ticket → *Claim ticket* → *Confirm P#* (P1/P2 escalates to Tier 2). Or open CIT-2026-1042 → *Apply* the AI re-rating (impact → P2, escalates to Tier 2).
-3. **Tier 1 Agent**: open CIT-2026-1039 (password reset) → *Claim* → *Trigger password-reset bot* → *Approve & run* (try *Simulate identity mismatch* for the failure path) → *ACW summary (1-click)* → *Save* → *Resolve & close*.
+3. **Tier 1 Agent**: open CIT-2026-1039 (password reset) → *Claim* → *Trigger password-reset bot* → *Approve & run* (try *Simulate identity mismatch* or *Simulate reset limit exceeded or suspended account* for the two failure paths) → *ACW summary (1-click)* → *Save* → *Resolve & close*.
 4. **Tier 2 Agent**: sees only Tier 2 tickets → *Claim* → act → resolve. *Reveal* masked PII needs a typed reason (audit-logged).
 5. **Student** → My Tickets → open resolved ticket → *Yes, close ticket* (or *No, reopen*).
 6. **Admin**: read-only on tickets; Users & Roles (toggle a permission and watch access change), Security, RAID log. Open `/#/security` as Student to see a logged denial.
@@ -235,7 +248,7 @@ Role switching is done via the **Demo role** dropdown in the top bar.
 - No real authentication: a demo role dropdown swaps identities.
 - AI is simulated (keyword rules + pre-written per-ticket outputs); Tier 0 has only 5 regex rules.
 - Analytics history is sample data (the Analytics page was removed; only live session data remains where applicable).
-- RPA Check 2 (24 h reset limit / suspension) is documented but not enforced.
+- RPA resets and check outcomes are simulated; there is no retry/reset flow or bot registry.
 - Bundle is a single chunk (~363 KB) — no code splitting.
 - No form validation, confirmations, or undo for destructive actions.
 - Direct URL access to `/tickets/:id` is not ownership-checked (IDOR) — prototype only.
@@ -244,7 +257,7 @@ Role switching is done via the **Demo role** dropdown in the top bar.
 
 - Real backend + persistence + authentication (SSO).
 - Live LLM with RAG over the KB; AI quality review screen.
-- Enforce RPA Check 2 and add retry/reset + a bot registry.
+- Add RPA retry/reset and a bot registry.
 - Business-hours SLA clocks + SLA pause on "waiting on customer".
 - Code splitting, form validation, confirmations, undo.
 - Ownership checks on ticket routes; session timeout; consent/retention/DSR flows.

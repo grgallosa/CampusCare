@@ -13,7 +13,7 @@ export function AppProvider({ children, initialRole = "s" }) {
   const [audit, setAudit] = useState(seedAudit);
   const [perm, setPerm] = useState(PERM0);
   const [users, setUsers] = useState(USERS);
-  const [rpa, setRpa] = useState({ pct: 0, state: "Idle", log: [], fail: false });
+  const [rpa, setRpa] = useState({ pct: 0, state: "Idle", log: [], fail: false, fail2: false, failAt: null });
   const [rpaId, setRpaId] = useState(null);
   const [msg, setMsg] = useState("");
   const [gq, setGq] = useState("");
@@ -95,17 +95,36 @@ export function AppProvider({ children, initialRole = "s" }) {
     notify(`Your ticket #${id} was resolved. Please confirm it is fixed so we can close it.`); log(U[role][1], "Resolved ticket", id); toast("Ticket resolved · requester notified");
   };
 
-  /* Simulated RPA bot: rule-gated, agent-approved, with a failure branch (no real systems touched). */
-  const triggerRpa = (id) => { setRpaId(id); setRpa({ pct: 17, state: "Awaiting approval", fail: false, log: [[clock(), RPA_STEPS[0], RPA_DET[0], "Success"]] }); log(U[role][1], "Triggered RPA (password-reset rule)", id); };
-  const setRpaFail = (f) => setRpa((r) => ({ ...r, fail: f }));
+  /* Simulated RPA bot: rule-gated, agent-approved, with two failure branches (no real systems touched). */
+  const triggerRpa = (id) => { setRpaId(id); setRpa({ pct: Math.round((1 / 7) * 100), state: "Awaiting approval", fail: false, fail2: false, failAt: null, log: [[clock(), RPA_STEPS[0], RPA_DET[0], "Success"]] }); log(U[role][1], "Triggered RPA (password-reset rule)", id); };
+  // Demo toggles are mutually exclusive: turning one on turns the other off.
+  const setRpaFail = (f) => setRpa((r) => ({ ...r, fail: f, fail2: f ? false : r.fail2 }));
+  const setRpaFail2 = (f) => setRpa((r) => ({ ...r, fail2: f, fail: f ? false : r.fail }));
   const runRpa = () => {
-    const id = rpaId, fail = rpa.fail; let s = 0;
-    setRpa((r) => ({ ...r, state: "Running", log: [...r.log, [clock(), "Agent approval", U[role][0] + " approved the run", "Success"]] })); log(U[role][1], "Approved RPA run", id);
+    const id = rpaId, failId = rpa.fail, failLimit = rpa.fail2; let s = 0;
+    setRpa((r) => ({ ...r, state: "Running", failAt: null, log: [...r.log, [clock(), "Agent approval", U[role][0] + " approved the run", "Success"]] })); log(U[role][1], "Approved RPA run", id);
     const i = setInterval(() => {
       s++;
-      if (fail && s === 1) { clearInterval(i); setRpa((r) => ({ ...r, state: "Needs human review", log: [...r.log, [clock(), RPA_STEPS[1], "Student ID / phone mismatch: bot stopped, no changes made", "Failed"]] })); upd(id, (t) => A(t, "RPA stopped at identity check: needs human review")); log("RPA Bot", "Stopped: identity mismatch", id, "Blocked"); toast("Bot stopped · human review needed"); return; }
-      setRpa((r) => ({ ...r, pct: Math.round(((s + 1) / 6) * 100), state: s === 5 ? "Completed" : "Running", log: [...r.log, [clock(), RPA_STEPS[s], RPA_DET[s], "Success"]] }));
-      if (s === 5) { clearInterval(i); upd(id, (t) => { t.rpa = true; if (t.st !== "Resolved") t.st = "In Progress"; return A(t, "RPA reset credential (agent-approved)"); }); notify("RPA completed for #" + id); log("RPA Bot", "Credential reset", id); toast("Automation completed"); }
+      // Check 1 — identity: student ID + registered phone must match the account record.
+      if (failId && s === 1) {
+        clearInterval(i);
+        setRpa((r) => ({ ...r, state: "Needs human review", failAt: 1, log: [...r.log, [clock(), RPA_STEPS[1], "Student ID / phone mismatch: bot stopped, no changes made", "Failed"]] }));
+        upd(id, (t) => A(t, "RPA stopped at Check 1 (identity mismatch): needs human review, no changes made"));
+        log("RPA Bot", "Stopped: identity mismatch", id, "Blocked");
+        toast("Bot stopped · human review needed");
+        return;
+      }
+      // Check 2 — reset limit + account status: max 2 resets in 24 hours and the account must be active.
+      if (failLimit && s === 2) {
+        clearInterval(i);
+        setRpa((r) => ({ ...r, state: "Needs human review", failAt: 2, log: [...r.log, [clock(), RPA_STEPS[2], "Reset limit exceeded or account suspended: bot stopped, no changes made", "Failed"]] }));
+        upd(id, (t) => A(t, "RPA stopped at Check 2 (reset limit / account status): needs human review, no changes made"));
+        log("RPA Bot", "Stopped: reset limit or account status", id, "Blocked");
+        toast("Bot stopped · human review needed");
+        return;
+      }
+      setRpa((r) => ({ ...r, pct: Math.round(((s + 1) / 7) * 100), state: s === 6 ? "Completed" : "Running", log: [...r.log, [clock(), RPA_STEPS[s], RPA_DET[s], "Success"]] }));
+      if (s === 6) { clearInterval(i); upd(id, (t) => { t.rpa = true; if (t.st !== "Resolved") t.st = "In Progress"; return A(t, "RPA reset credential (agent-approved)"); }); notify("RPA completed for #" + id); log("RPA Bot", "Credential reset", id); toast("Automation completed"); }
     }, 700);
   };
   const reveal = (id, why) => { setRev((r) => ({ ...r, [id]: why })); log(U[role][1], "Revealed PII (reason: " + why + ")", id); toast("PII revealed · logged"); };
@@ -114,6 +133,6 @@ export function AppProvider({ children, initialRole = "s" }) {
   const togglePerm = (i, j) => { setPerm((p) => p.map((r, a) => (a === i ? r.map((v, b) => (b === j ? (v ? 0 : 1) : v)) : r))); log("Admin", "Changed permission", `row ${i + 1} · col ${j + 1}`); toast("Permission updated"); };
   const setUserRole = (i, r) => { setUsers((us) => us.map((u, a) => (a === i ? [u[0], u[1], r, u[3], u[4]] : u))); log("Admin", "Changed role", users[i][0] + " → " + r); toast("Role updated"); };
 
-  const v = { role, setRole, tickets, notes, audit, perm, users, rpa, rpaId, msg, gq, setGq, createTicket, rerate, studentReply, acceptAi, ignoreAi, addNote, escalate, toggleElev, genSummary, saveSummary, resolve, triggerRpa, runRpa, togglePerm, setUserRole, confirmTriage, claim, closeTicket, reopen, own, mine, me, can, log, rev, reveal, defl, deflect, setRpaFail };
+  const v = { role, setRole, tickets, notes, audit, perm, users, rpa, rpaId, msg, gq, setGq, createTicket, rerate, studentReply, acceptAi, ignoreAi, addNote, escalate, toggleElev, genSummary, saveSummary, resolve, triggerRpa, runRpa, togglePerm, setUserRole, confirmTriage, claim, closeTicket, reopen, own, mine, me, can, log, rev, reveal, defl, deflect, setRpaFail, setRpaFail2 };
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>;
 }

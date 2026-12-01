@@ -18,13 +18,13 @@ const RULES = [
 
 /** Simulated, rules-based RPA workflow (password reset). No real systems are touched. */
 export default function Rpa() {
-  const { rpa: r, rpaId, runRpa, setRpaFail } = useApp();
-  const done = Math.round((r.pct * 6) / 100), failed = r.state === "Needs human review", idle = !rpaId;
+  const { rpa: r, rpaId, runRpa, setRpaFail, setRpaFail2 } = useApp();
+  const done = Math.round((r.pct * 7) / 100), failed = r.state === "Needs human review", idle = !rpaId;
   const stepTone = (i) =>
-    i < done
-      ? "border-ok bg-oks text-ok"
-      : failed && i === done
-        ? "border-er bg-ers text-er"
+    r.failAt === i
+      ? "border-er bg-ers text-er"
+      : i < done
+        ? "border-ok bg-oks text-ok"
         : r.state === "Running" && i === done
           ? "border-ac bg-acs text-acx"
           : "border-bd2 bg-sf text-mu";
@@ -81,7 +81,7 @@ export default function Rpa() {
                       {i < done ? <Check className="size-3" aria-hidden="true" /> : <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
                       {n}
                     </span>
-                    {i < 5 && <i className="h-px w-3 bg-bd2" aria-hidden="true" />}
+                    {i < RPA_STEPS.length - 1 && <i className="h-px w-3 bg-bd2" aria-hidden="true" />}
                   </li>
                 ))}
               </ol>
@@ -97,13 +97,22 @@ export default function Rpa() {
                     <Switch checked={r.fail} disabled={r.state !== "Awaiting approval"} onCheckedChange={setRpaFail} aria-label="Simulate identity mismatch" />
                     Simulate identity mismatch
                   </label>
+                  <label className="flex items-center gap-2 text-xs text-mu">
+                    <Switch checked={r.fail2} disabled={r.state !== "Awaiting approval"} onCheckedChange={setRpaFail2} aria-label="Simulate reset limit exceeded or suspended account" />
+                    Simulate reset limit exceeded or suspended account
+                  </label>
                 </div>
                 <span className="text-xs tabular-nums text-mu">{r.pct}%</span>
               </div>
 
               {failed && (
                 <Panel className="bg-ers">
-                  <p className="text-er">Bot stopped at identity verification. No changes were made. The ticket is back with the agent for manual verification.</p>
+                  <p className="text-er">
+                    {r.failAt === 2
+                      ? "Bot stopped at Check 2: reset limit or account status."
+                      : "Bot stopped at Check 1: identity mismatch."}{" "}
+                    No changes were made. The ticket is back with the agent for manual review.
+                  </p>
                 </Panel>
               )}
             </Body>

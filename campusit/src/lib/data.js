@@ -91,8 +91,8 @@ export const seedAudit = [
   ["Student", "Viewed own ticket", "CIT-2026-1042", "10:48 AM", "Authorized"],
   ["Student", "Opened Agent Workspace", "/agent", "10:49 AM", "Denied"],
 ];
-export const RPA_STEPS = ["Ticket received", "Identity verification", "Credential reset", "System update", "User notification", "Ticket updated"];
-export const RPA_DET = ["Password-reset rule matched", "Student ID + registered phone match", "Temporary credential issued (scoped)", "Account system updated", "Email sent to requester", "Activity logged on ticket"];
+export const RPA_STEPS = ["Ticket received", "Identity verification (Check 1)", "Reset limit and account status (Check 2)", "Credential reset", "System update", "User notification", "Ticket updated"];
+export const RPA_DET = ["Password-reset rule matched", "Student ID + registered phone match", "No more than 2 resets in 24 hours; account active", "Temporary credential issued (scoped)", "Account system updated", "Email sent to requester", "Activity logged on ticket"];
 
 /* ---------- PII (masked everywhere; Tier 2 can reveal with a logged reason) ---------- */
 export const piiOf = (t) => { const n = t.who.replace(/^(Prof\.|Dr\.)\s*/, "").split(" "), dom = /Prof|Dr\./.test(t.who) ? "faculty.edu" : "student.edu", h = [...t.id].reduce((a, c) => a + c.charCodeAt(0), 0);
