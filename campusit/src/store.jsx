@@ -38,7 +38,7 @@ export function AppProvider({ children, initialRole = "s" }) {
     const t = makeTicket({
       id: 1043 + seq.current++, who: WHO_ME[role], issue: f.subject || "IT support request", imp: f.imp, urg: f.urg,
       st: "Assigned", ago: 0, as: "Tier 1 queue", tier: "Tier 1", cat: f.cat, step: 1, extra: { triaged: false },
-      desc: f.desc || f.subject, loc: f.loc, dev: f.dev, att: f.att,
+      desc: f.desc || f.subject, loc: f.loc, att: f.att,
       act: [[clock(), "Ticket created"], [clock(), `Triaged as P${p} (impact × urgency, from requester answers; agent to verify)`], [clock(), "Routed to Tier 1 for triage (priority is requester-suggested until an agent confirms it)"]],
     });
     setTickets((ts) => [t, ...ts]); notify("Ticket #" + t.id + " created"); log(U[role][1], "Submitted ticket", t.id); toast("Ticket " + t.id + " created");
