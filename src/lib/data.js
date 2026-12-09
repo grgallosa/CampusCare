@@ -426,36 +426,6 @@ export const AI = {
       "Portal outage caused by SSO timeout; restored by Tier 2.",
     ),
   },
-  "CIT-2026-1041": {
-    conf: 72,
-    art: "Add a campus printer",
-    steps: "1) check the printer is online 2) clear the stuck queue 3) restart the print service",
-    sim: "CIT-2026-0944 (library printer queue)",
-    sug: "Clear the stuck queue on Library printer 2 and restart the print spooler.",
-    rep: "We are clearing the Library printer queue. Please resend your job in a few minutes.",
-    sum: S(
-      "Print jobs on Library printer 2 were stuck in the queue.",
-      "Cleared the queue and restarted the print spooler.",
-      "Printing restored.",
-      "Monitor Library printer 2.",
-      "Library printer queue cleared.",
-    ),
-  },
-  "CIT-2026-1040": {
-    conf: 90,
-    art: "Install campus software",
-    steps: "1) confirm eligibility 2) assign the Microsoft 365 licence 3) confirm sign-in",
-    sim: "CIT-2026-0970 (M365 licence request)",
-    sug: "Check licence availability and assign if the requester is eligible.",
-    rep: "Your additional Microsoft 365 licence has been assigned. Please sign out and back in.",
-    sum: S(
-      "Faculty member requested an additional Microsoft 365 licence.",
-      "Checked eligibility and licence pool.",
-      "Licence assigned.",
-      "None.",
-      "M365 licence request fulfilled.",
-    ),
-  },
 };
 export const genericAi = (t) => ({
   conf: 55,
