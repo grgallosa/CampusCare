@@ -43,7 +43,7 @@ function Layout() {
     <div
       className={cn(
         "grid min-h-screen transition-[grid-template-columns] duration-300 ease-drawer",
-        collapsed ? "lg:grid-cols-[56px_1fr]" : "lg:grid-cols-[224px_1fr]"
+        collapsed ? "lg:grid-cols-[56px_1fr]" : "lg:grid-cols-[224px_1fr]",
       )}
     >
       {open && (
@@ -95,14 +95,70 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={role === "s" ? <HelpCenter /> : <Navigate to="/agent" replace />} />
-        <Route path="tickets" element={<Guard roles="s" f={1}><MyTickets /></Guard>} />
-        <Route path="tickets/:id" element={<Guard roles="s" f={1}><TrackTicket /></Guard>} />
-        <Route path="agent/:id?" element={<Guard roles="tua" f={2}><AgentWorkspace /></Guard>} />
-        <Route path="sla" element={<Guard roles="tua" f={2}><SlaMonitor /></Guard>} />
-        <Route path="rpa" element={<Guard roles="tua" f={5}><Rpa /></Guard>} />
-        <Route path="security" element={<Guard roles="tua" f={7}><Security /></Guard>} />
-        <Route path="governance" element={<Guard roles="tua" f={7}><Governance /></Guard>} />
-        <Route path="users" element={<Guard roles="a" f={6}><UsersRoles /></Guard>} />
+        <Route
+          path="tickets"
+          element={
+            <Guard roles="s" f={1}>
+              <MyTickets />
+            </Guard>
+          }
+        />
+        <Route
+          path="tickets/:id"
+          element={
+            <Guard roles="s" f={1}>
+              <TrackTicket />
+            </Guard>
+          }
+        />
+        <Route
+          path="agent/:id?"
+          element={
+            <Guard roles="tua" f={2}>
+              <AgentWorkspace />
+            </Guard>
+          }
+        />
+        <Route
+          path="sla"
+          element={
+            <Guard roles="tua" f={2}>
+              <SlaMonitor />
+            </Guard>
+          }
+        />
+        <Route
+          path="rpa"
+          element={
+            <Guard roles="tua" f={5}>
+              <Rpa />
+            </Guard>
+          }
+        />
+        <Route
+          path="security"
+          element={
+            <Guard roles="tua" f={7}>
+              <Security />
+            </Guard>
+          }
+        />
+        <Route
+          path="governance"
+          element={
+            <Guard roles="tua" f={7}>
+              <Governance />
+            </Guard>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <Guard roles="a" f={6}>
+              <UsersRoles />
+            </Guard>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

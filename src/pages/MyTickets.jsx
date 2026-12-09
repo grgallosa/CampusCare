@@ -19,7 +19,11 @@ export default function MyTickets() {
             <EmptyState
               icon={Ticket}
               title="No tickets yet"
-              action={<Link to="/" className={buttonStyles({ variant: "primary", size: "sm" })}>Ask CampusCare AI</Link>}
+              action={
+                <Link to="/" className={buttonStyles({ variant: "primary", size: "sm" })}>
+                  Ask CampusCare AI
+                </Link>
+              }
             >
               Describe the problem to CampusCare AI and it will find a fix or open a ticket for you.
             </EmptyState>

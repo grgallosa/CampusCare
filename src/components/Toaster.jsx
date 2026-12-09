@@ -28,7 +28,7 @@ export default function Toaster() {
         className={cn(
           "flex max-w-full items-center gap-2 rounded-lg border border-[#3F3F46] bg-[#18181B] px-3.5 py-2.5 text-[13px] font-medium text-[#FAFAFA] shadow-lg",
           "transition-[opacity,transform] duration-200 ease-out",
-          open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+          open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
         )}
       >
         <Check className="size-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />

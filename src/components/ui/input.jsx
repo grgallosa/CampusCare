@@ -21,14 +21,20 @@ export const Select = forwardRef(function Select({ className, ...p }, ref) {
 });
 
 export const Textarea = forwardRef(function Textarea({ className, ...p }, ref) {
-  return <textarea ref={ref} className={cn(base, "h-auto min-h-[60px] resize-y py-2 leading-[1.55]", className)} {...p} />;
+  return (
+    <textarea ref={ref} className={cn(base, "h-auto min-h-[60px] resize-y py-2 leading-[1.55]", className)} {...p} />
+  );
 });
 
 export const Field = ({ label, hint, required, children, className }) => (
   <label className={cn("flex min-w-0 flex-col gap-1 text-xs font-medium text-mu", className)}>
     <span>
       {label}
-      {required && <span className="ml-0.5 text-er" aria-hidden="true">*</span>}
+      {required && (
+        <span className="ml-0.5 text-er" aria-hidden="true">
+          *
+        </span>
+      )}
       {hint && <span className="ml-1 font-normal text-mt">{hint}</span>}
     </span>
     {children}

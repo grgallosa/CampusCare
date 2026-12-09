@@ -27,7 +27,7 @@ export const buttonStyles = cva(
       },
     },
     defaultVariants: { variant: "outline", size: "md" },
-  }
+  },
 );
 
 export const Button = forwardRef(function Button({ variant, size, className, type = "button", ...p }, ref) {

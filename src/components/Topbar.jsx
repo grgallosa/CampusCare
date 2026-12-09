@@ -9,7 +9,8 @@ import { U, useApp } from "@/store";
 
 export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleTheme }) {
   const { role, setRole, notes, setGq } = useApp();
-  const nav = useNavigate(), { pathname } = useLocation();
+  const nav = useNavigate(),
+    { pathname } = useLocation();
   const [name, roleName] = U[role];
   const searchRef = useRef(null);
   const here = NAV.find((n) => (n.to === "/" ? pathname === "/" : pathname.startsWith(n.to)));
@@ -55,7 +56,10 @@ export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleThem
       </div>
 
       <div className="relative hidden md:block">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-mt" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-mt"
+          aria-hidden="true"
+        />
         <Input
           ref={searchRef}
           aria-label="Search tickets and guides"
@@ -71,7 +75,12 @@ export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleThem
         </kbd>
       </div>
 
-      <Button size="icon" variant="ghost" aria-label={`Switch to ${dark ? "light" : "dark"} mode`} onClick={toggleTheme}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+        onClick={toggleTheme}
+      >
         {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
       </Button>
 
@@ -99,7 +108,10 @@ export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleThem
             <div className="max-h-80 overflow-y-auto p-1">
               {notes.length ? (
                 notes.map((n, i) => (
-                  <DM.Item key={i} className="cursor-default rounded-md px-2 py-2 text-[13px] outline-none data-[highlighted]:bg-b2">
+                  <DM.Item
+                    key={i}
+                    className="cursor-default rounded-md px-2 py-2 text-[13px] outline-none data-[highlighted]:bg-b2"
+                  >
                     {n}
                   </DM.Item>
                 ))
@@ -133,7 +145,10 @@ export default function Topbar({ onMenu, onCollapse, collapsed, dark, toggleThem
         title={`${name} · ${roleName}`}
         className="hidden size-7 shrink-0 items-center justify-center rounded-full border border-bd2 bg-b2 text-[11px] font-semibold text-mu sm:flex"
       >
-        {name.split(" ").map((w) => w[0]).join("")}
+        {name
+          .split(" ")
+          .map((w) => w[0])
+          .join("")}
       </span>
     </header>
   );

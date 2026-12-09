@@ -9,7 +9,7 @@ export const Switch = ({ className, ...p }) => (
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foc",
       "disabled:cursor-not-allowed disabled:opacity-45",
       "data-[state=checked]:bg-ac",
-      className
+      className,
     )}
     {...p}
   >

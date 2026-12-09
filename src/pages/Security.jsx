@@ -14,9 +14,21 @@ const LOGINS = [
 
 /** Data Privacy Act of 2012 (RA 10173), Sec. 11 general principles. */
 const PRINCIPLES = [
-  ["Transparency", "People know what data is collected, why, and who sees it.", "The ticket form states what is collected and why; AI content is labelled; every reveal and denial is visible in the audit log."],
-  ["Legitimate purpose", "Data is used only for a declared, lawful purpose.", "Contact details and student ID are used only to resolve the ticket and verify identity for the password-reset bot. A Tier 2 reveal needs a typed reason."],
-  ["Proportionality", "Only the data needed is collected, shown and kept.", "Fields are masked by default, Tier 1 sees the minimum, PII is masked before any AI use, and each role gets only the permissions it needs (RBAC)."],
+  [
+    "Transparency",
+    "People know what data is collected, why, and who sees it.",
+    "The ticket form states what is collected and why; AI content is labelled; every reveal and denial is visible in the audit log.",
+  ],
+  [
+    "Legitimate purpose",
+    "Data is used only for a declared, lawful purpose.",
+    "Contact details and student ID are used only to resolve the ticket and verify identity for the password-reset bot. A Tier 2 reveal needs a typed reason.",
+  ],
+  [
+    "Proportionality",
+    "Only the data needed is collected, shown and kept.",
+    "Fields are masked by default, Tier 1 sees the minimum, PII is masked before any AI use, and each role gets only the permissions it needs (RBAC).",
+  ],
 ];
 
 export default function Security() {
@@ -43,18 +55,31 @@ export default function Security() {
               <h4 className="text-[13px] font-semibold">{name}</h4>
               <div className="flex flex-col gap-1">
                 <p className="text-mu">{means}</p>
-                <p className="text-pretty"><span className="text-mt">In CampusCare: </span>{how}</p>
+                <p className="text-pretty">
+                  <span className="text-mt">In CampusCare: </span>
+                  {how}
+                </p>
               </div>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="Role-based access control" description="Each role gets only the permissions it needs. Admin can change this in Users & Roles.">
+      <Section
+        title="Role-based access control"
+        description="Each role gets only the permissions it needs. Admin can change this in Users & Roles."
+      >
         <div className="overflow-x-auto">
           <table className="tbl">
             <thead>
-              <tr><th scope="col">Feature</th>{RL.map((r) => <th key={r} scope="col" className="text-center">{r}</th>)}</tr>
+              <tr>
+                <th scope="col">Feature</th>
+                {RL.map((r) => (
+                  <th key={r} scope="col" className="text-center">
+                    {r}
+                  </th>
+                ))}
+              </tr>
             </thead>
             <tbody>
               {PF.map((f, i) => (
@@ -75,8 +100,12 @@ export default function Security() {
           </table>
         </div>
         <Body className="flex-row flex-wrap items-center gap-4 border-t border-bd py-2.5 text-xs text-mu">
-          <span className="flex items-center gap-1.5"><Check className="size-3.5 text-ok" aria-hidden="true" /> Allowed</span>
-          <span className="flex items-center gap-1.5"><Minus className="size-3.5 text-mt" aria-hidden="true" /> Not allowed</span>
+          <span className="flex items-center gap-1.5">
+            <Check className="size-3.5 text-ok" aria-hidden="true" /> Allowed
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Minus className="size-3.5 text-mt" aria-hidden="true" /> Not allowed
+          </span>
         </Body>
       </Section>
 
@@ -85,7 +114,13 @@ export default function Security() {
           <div className="overflow-x-auto">
             <table className="tbl">
               <thead>
-                <tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Resource</th><th scope="col">Time</th><th scope="col">Result</th></tr>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Resource</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Result</th>
+                </tr>
               </thead>
               <tbody>
                 {audit.slice(0, 12).map((a, i) => (
@@ -94,7 +129,9 @@ export default function Security() {
                     <td>{a[1]}</td>
                     <td className="nw text-mu">{a[2]}</td>
                     <td className="nw tabular-nums">{a[3]}</td>
-                    <td className="nw"><ResultBadge>{a[4]}</ResultBadge></td>
+                    <td className="nw">
+                      <ResultBadge>{a[4]}</ResultBadge>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -106,7 +143,13 @@ export default function Security() {
           <div className="overflow-x-auto">
             <table className="tbl">
               <thead>
-                <tr><th scope="col">User</th><th scope="col">Event</th><th scope="col">Device</th><th scope="col">Time</th><th scope="col">Result</th></tr>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Event</th>
+                  <th scope="col">Device</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Result</th>
+                </tr>
               </thead>
               <tbody>
                 {LOGINS.map((a, i) => (
@@ -115,7 +158,9 @@ export default function Security() {
                     <td>{a[1]}</td>
                     <td className="nw text-mu">{a[2]}</td>
                     <td className="nw tabular-nums">{a[3]}</td>
-                    <td className="nw"><ResultBadge>{a[4]}</ResultBadge></td>
+                    <td className="nw">
+                      <ResultBadge>{a[4]}</ResultBadge>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -124,7 +169,8 @@ export default function Security() {
           <Body className="border-t border-bd">
             <p className="flex items-start gap-1.5 text-xs text-mu">
               <Lock className="mt-px size-3 shrink-0" aria-hidden="true" />
-              Repeated failed sign-ins lock the account after 3 attempts. Every event above is retained for the audit period.
+              Repeated failed sign-ins lock the account after 3 attempts. Every event above is retained for the audit
+              period.
             </p>
           </Body>
         </Section>

@@ -11,13 +11,23 @@ export default function UsersRoles() {
 
   return (
     <>
-      <PageHeader title="Users & Roles" description="Manage who can do what. Every change is written to the audit log." />
+      <PageHeader
+        title="Users & Roles"
+        description="Manage who can do what. Every change is written to the audit log."
+      />
 
       <Section title="Permissions" description="Changes apply immediately to the demo roles.">
         <div className="overflow-x-auto">
           <table className="tbl">
             <thead>
-              <tr><th scope="col">Permission</th>{RL.map((r) => <th key={r} scope="col" className="text-center">{r}</th>)}</tr>
+              <tr>
+                <th scope="col">Permission</th>
+                {RL.map((r) => (
+                  <th key={r} scope="col" className="text-center">
+                    {r}
+                  </th>
+                ))}
+              </tr>
             </thead>
             <tbody>
               {PF.map((f, i) => (
@@ -44,7 +54,13 @@ export default function UsersRoles() {
         <div className="overflow-x-auto">
           <table className="tbl">
             <thead>
-              <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last active</th></tr>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Last active</th>
+              </tr>
             </thead>
             <tbody>
               {users.map(([n, e, r, st, la], i) => (
@@ -52,11 +68,20 @@ export default function UsersRoles() {
                   <td className="nw font-medium">{n}</td>
                   <td className="nw text-mu">{e}</td>
                   <td>
-                    <Select aria-label={`Role for ${n}`} className="w-auto" value={r} onChange={(ev) => setUserRole(i, ev.target.value)}>
-                      {ROLES.map((x) => <option key={x}>{x}</option>)}
+                    <Select
+                      aria-label={`Role for ${n}`}
+                      className="w-auto"
+                      value={r}
+                      onChange={(ev) => setUserRole(i, ev.target.value)}
+                    >
+                      {ROLES.map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
                     </Select>
                   </td>
-                  <td className="nw"><Chip c={st === "Active" ? "#16A34A" : "#DC2626"}>{st}</Chip></td>
+                  <td className="nw">
+                    <Chip c={st === "Active" ? "#16A34A" : "#DC2626"}>{st}</Chip>
+                  </td>
                   <td className="nw text-mu">{la}</td>
                 </tr>
               ))}

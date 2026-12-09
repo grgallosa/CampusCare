@@ -15,7 +15,7 @@ export const TabsTrigger = ({ className, ...p }) => (
       "transition-colors duration-150 ease-out hover:text-tx",
       "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foc",
       "data-[state=active]:border-ac data-[state=active]:text-tx",
-      className
+      className,
     )}
     {...p}
   />

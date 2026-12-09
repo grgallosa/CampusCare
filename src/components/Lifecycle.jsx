@@ -21,24 +21,20 @@ export default function Lifecycle({ status }) {
                 className={cn(
                   "mx-1.5 h-px w-3 shrink-0",
                   i <= ci && !branch ? "bg-ac" : "bg-bd2",
-                  branch && "bg-[repeating-linear-gradient(90deg,var(--bd2)_0_3px,transparent_3px_6px)]"
+                  branch && "bg-[repeating-linear-gradient(90deg,var(--bd2)_0_3px,transparent_3px_6px)]",
                 )}
               />
             )}
             <span
               className={cn(
                 "flex items-center gap-1.5 text-xs",
-                current ? "font-semibold text-tx" : done ? "text-mu" : "text-mt"
+                current ? "font-semibold text-tx" : done ? "text-mu" : "text-mt",
               )}
             >
               <span
                 className={cn(
                   "grid size-4 shrink-0 place-items-center rounded-full border",
-                  current
-                    ? "border-ac bg-ac text-btt"
-                    : done
-                      ? "border-ac bg-acs text-acx"
-                      : "border-bd2 bg-sf"
+                  current ? "border-ac bg-ac text-btt" : done ? "border-ac bg-acs text-acx" : "border-bd2 bg-sf",
                 )}
               >
                 {done ? (

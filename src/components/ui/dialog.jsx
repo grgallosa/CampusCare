@@ -11,7 +11,9 @@ export const DialogContent = ({ title, description, children, footer }) => (
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <D.Title className="text-[15px] font-semibold tracking-[-0.01em]">{title}</D.Title>
-          <D.Description className={description ? "mt-1 text-pretty text-mu" : "sr-only"}>{description || title}</D.Description>
+          <D.Description className={description ? "mt-1 text-pretty text-mu" : "sr-only"}>
+            {description || title}
+          </D.Description>
         </div>
         <D.Close
           aria-label="Close dialog"

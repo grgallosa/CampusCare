@@ -19,12 +19,19 @@ export default function Sidebar({ open, collapsed, onClose }) {
         "transition-transform duration-300 ease-drawer",
         "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:transition-none",
         open && "translate-x-0 shadow-2xl",
-        collapsed && "lg:w-14"
+        collapsed && "lg:w-14",
       )}
     >
-      <div className={cn("flex h-[52px] shrink-0 items-center gap-2 border-b border-bd px-4", collapsed && "lg:justify-center lg:px-0")}>
+      <div
+        className={cn(
+          "flex h-[52px] shrink-0 items-center gap-2 border-b border-bd px-4",
+          collapsed && "lg:justify-center lg:px-0",
+        )}
+      >
         <img src="/logo.png" alt="" className="size-6 shrink-0 object-contain" />
-        <span className={cn("truncate text-[15px] font-semibold tracking-[-0.01em]", collapsed && "lg:hidden")}>CampusCare</span>
+        <span className={cn("truncate text-[15px] font-semibold tracking-[-0.01em]", collapsed && "lg:hidden")}>
+          CampusCare
+        </span>
       </div>
 
       <div className={cn("flex flex-1 flex-col gap-0.5 p-2", collapsed && "lg:items-center lg:px-1.5")}>
@@ -38,7 +45,12 @@ export default function Sidebar({ open, collapsed, onClose }) {
                 (collapsed ? (
                   <hr className={cn("my-1.5 hidden w-6 border-bd lg:block", i === 0 && "lg:hidden")} />
                 ) : (
-                  <h2 className={cn("px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-mt", i === 0 ? "pt-1" : "pt-3")}>
+                  <h2
+                    className={cn(
+                      "px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-mt",
+                      i === 0 ? "pt-1" : "pt-3",
+                    )}
+                  >
                     {n.group}
                   </h2>
                 ))}
@@ -54,13 +66,16 @@ export default function Sidebar({ open, collapsed, onClose }) {
                     "hover:bg-b2 hover:text-tx",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foc",
                     isActive && "bg-acs font-semibold text-acx hover:bg-acs hover:text-acx",
-                    collapsed && "lg:w-9 lg:justify-center lg:px-0"
+                    collapsed && "lg:w-9 lg:justify-center lg:px-0",
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon className={cn("size-4 shrink-0", isActive ? "text-acx" : "text-mt group-hover:text-mu")} aria-hidden="true" />
+                    <Icon
+                      className={cn("size-4 shrink-0", isActive ? "text-acx" : "text-mt group-hover:text-mu")}
+                      aria-hidden="true"
+                    />
                     <span className={cn("truncate", collapsed && "lg:hidden")}>{n.label}</span>
                   </>
                 )}

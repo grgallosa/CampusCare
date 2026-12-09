@@ -14,11 +14,13 @@ import { cn } from "@/lib/utils";
 /** Tier 0 Help Center: search → AI chat (ticket form inside) → my tickets → popular topics. */
 export default function HelpCenter() {
   const { gq, tickets, role } = useApp();
-  const [q, setQ] = useState(gq), [cat, setCat] = useState(""), [seed, setSeed] = useState(null);
+  const [q, setQ] = useState(gq),
+    [cat, setCat] = useState(""),
+    [seed, setSeed] = useState(null);
   useEffect(() => setQ(gq), [gq]);
 
   const list = TOPICS.filter(
-    (t) => (!cat || t.chip === cat) && (!q || (t.title + t.body + t.chip).toLowerCase().includes(q.toLowerCase()))
+    (t) => (!cat || t.chip === cat) && (!q || (t.title + t.body + t.chip).toLowerCase().includes(q.toLowerCase())),
   );
   const mine = tickets.filter((t) => t.who === WHO_ME[role]).slice(0, 4);
 
@@ -30,7 +32,10 @@ export default function HelpCenter() {
           Search the knowledge base, or describe the problem and CampusCare AI will walk you through a fix.
         </p>
         <div className="relative mt-5 w-full max-w-xl">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mt" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mt"
+            aria-hidden="true"
+          />
           <Input
             aria-label="Search guides"
             className="h-11 pl-9 pr-10 text-[15px]"
@@ -66,16 +71,29 @@ export default function HelpCenter() {
 
       <ChatAssistant seed={seed} />
 
-      <Section title="My tickets" action={<Link to="/tickets" className="rounded text-acx underline-offset-2 hover:underline">View all</Link>}>
+      <Section
+        title="My tickets"
+        action={
+          <Link to="/tickets" className="rounded text-acx underline-offset-2 hover:underline">
+            View all
+          </Link>
+        }
+      >
         <TicketsTable rows={mine} />
       </Section>
 
-      <Section title="Popular topics" description={`${list.length} guide${list.length === 1 ? "" : "s"}${cat ? ` in ${cat}` : ""}`}>
+      <Section
+        title="Popular topics"
+        description={`${list.length} guide${list.length === 1 ? "" : "s"}${cat ? ` in ${cat}` : ""}`}
+      >
         {list.map((t) => (
           <details key={t.title} className="group border-b border-bd last:border-0">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-b2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foc group-open:font-semibold [&::-webkit-details-marker]:hidden">
               {t.title}
-              <ChevronDown className="size-4 shrink-0 text-mu transition-transform duration-200 ease-out group-open:rotate-180" aria-hidden="true" />
+              <ChevronDown
+                className="size-4 shrink-0 text-mu transition-transform duration-200 ease-out group-open:rotate-180"
+                aria-hidden="true"
+              />
             </summary>
             <p className="max-w-[72ch] px-4 pb-3 text-mu">{t.body}</p>
           </details>
@@ -84,7 +102,11 @@ export default function HelpCenter() {
           <EmptyState
             icon={SearchX}
             title="No guide matches that search"
-            action={<Button size="sm" variant="primary" onClick={() => setSeed({ text: q || "help", n: Date.now() })}>Ask CampusCare AI</Button>}
+            action={
+              <Button size="sm" variant="primary" onClick={() => setSeed({ text: q || "help", n: Date.now() })}>
+                Ask CampusCare AI
+              </Button>
+            }
           >
             Describe the problem instead — the assistant can give you a fix or open a ticket.
           </EmptyState>

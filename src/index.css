@@ -7,13 +7,27 @@
    selection and brand. Green / amber / red are status only.
    ────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #ffffff;  --sbg: #fafafa; --sf: #ffffff;  --b2: #f4f4f5;  --b3: #e4e4e7;
-  --tx: #18181b;  --mu: #52525b;  --mt: #71717a;
-  --bd: #e4e4e7;  --bd2: #d4d4d8;
-  --ac: #2563eb;  --ach: #1e40af; --acx: #1d4ed8; --acs: #eff6ff; --btt: #ffffff;
-  --okt: #15803d; --oks: #f0fdf4;
-  --wrt: #b45309; --wrs: #fffbeb;
-  --ert: #b91c1c; --ers: #fef2f2;
+  --bg: #ffffff;
+  --sbg: #fafafa;
+  --sf: #ffffff;
+  --b2: #f4f4f5;
+  --b3: #e4e4e7;
+  --tx: #18181b;
+  --mu: #52525b;
+  --mt: #71717a;
+  --bd: #e4e4e7;
+  --bd2: #d4d4d8;
+  --ac: #2563eb;
+  --ach: #1e40af;
+  --acx: #1d4ed8;
+  --acs: #eff6ff;
+  --btt: #ffffff;
+  --okt: #15803d;
+  --oks: #f0fdf4;
+  --wrt: #b45309;
+  --wrs: #fffbeb;
+  --ert: #b91c1c;
+  --ers: #fef2f2;
   --foc: #2563eb;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -21,50 +35,106 @@
 }
 
 .dark {
-  --bg: #131316;  --sbg: #18181b; --sf: #1c1c21;  --b2: #26262c;  --b3: #33333a;
-  --tx: #fafafa;  --mu: #a1a1aa;  --mt: #8b8b94;
-  --bd: #2e2e35;  --bd2: #3f3f46;
-  --ac: #2563eb;  --ach: #1e40af; --acx: #8ab4ff; --acs: #16233d; --btt: #ffffff;
-  --okt: #4ade80; --oks: #10231a;
-  --wrt: #fbbf24; --wrs: #2a1f0b;
-  --ert: #f87171; --ers: #2a1315;
+  --bg: #131316;
+  --sbg: #18181b;
+  --sf: #1c1c21;
+  --b2: #26262c;
+  --b3: #33333a;
+  --tx: #fafafa;
+  --mu: #a1a1aa;
+  --mt: #8b8b94;
+  --bd: #2e2e35;
+  --bd2: #3f3f46;
+  --ac: #2563eb;
+  --ach: #1e40af;
+  --acx: #8ab4ff;
+  --acs: #16233d;
+  --btt: #ffffff;
+  --okt: #4ade80;
+  --oks: #10231a;
+  --wrt: #fbbf24;
+  --wrs: #2a1f0b;
+  --ert: #f87171;
+  --ers: #2a1315;
   --foc: #8ab4ff;
   color-scheme: dark;
 }
 
 @layer base {
-  * { @apply border-bd; }
+  * {
+    @apply border-bd;
+  }
 
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-  body { @apply bg-bg font-sans text-[13px] leading-[1.55] text-tx antialiased; }
+  body {
+    @apply bg-bg font-sans text-[13px] leading-[1.55] text-tx antialiased;
+  }
 
   /* <b> is used as a data anchor throughout; keep it at a loaded weight. */
-  b, strong { @apply font-semibold; }
+  b,
+  strong {
+    @apply font-semibold;
+  }
 
-  h1 { @apply text-balance text-[22px] font-semibold leading-tight tracking-[-0.02em]; }
-  h2 { @apply text-balance text-[17px] font-semibold leading-snug tracking-[-0.015em]; }
-  h3 { @apply text-balance text-[13px] font-semibold tracking-[-0.005em]; }
-  p { @apply text-pretty; }
+  h1 {
+    @apply text-balance text-[22px] font-semibold leading-tight tracking-[-0.02em];
+  }
+  h2 {
+    @apply text-balance text-[17px] font-semibold leading-snug tracking-[-0.015em];
+  }
+  h3 {
+    @apply text-balance text-[13px] font-semibold tracking-[-0.005em];
+  }
+  p {
+    @apply text-pretty;
+  }
 
   /* Browser surfaces ship with defaults that belong to no design system. */
-  ::selection { background: var(--ac); color: var(--btt); }
-  :focus-visible { outline: 2px solid var(--foc); outline-offset: 2px; }
-  input::placeholder, textarea::placeholder { color: var(--mt); opacity: 1; }
-
-  * { scrollbar-width: thin; scrollbar-color: var(--bd2) transparent; }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    border: 3px solid transparent; border-radius: 999px;
-    background: var(--bd2); background-clip: content-box;
+  ::selection {
+    background: var(--ac);
+    color: var(--btt);
   }
-  ::-webkit-scrollbar-thumb:hover { background: var(--mt); background-clip: content-box; }
+  :focus-visible {
+    outline: 2px solid var(--foc);
+    outline-offset: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--mt);
+    opacity: 1;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bd2) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--bd2);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--mt);
+    background-clip: content-box;
+  }
 
   /* Reduced motion: remove spatial movement and long choreography, keep the
      state change itself (colour, opacity, position) legible. */
   @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
+    *,
+    ::before,
+    ::after {
       animation-duration: 0.01ms !important;
       animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
@@ -75,26 +145,39 @@
 }
 
 @layer components {
-  .tbl { @apply w-full border-collapse text-[13px]; }
+  .tbl {
+    @apply w-full border-collapse text-[13px];
+  }
   .tbl th {
     @apply whitespace-nowrap border-b border-bd bg-sbg px-3 py-2 text-left
       text-[11px] font-medium uppercase tracking-[0.05em] text-mu;
   }
-  .tbl td { @apply border-t border-bd px-3 py-2 align-middle transition-colors duration-150; }
-  .tbl .nw { @apply whitespace-nowrap; }
-  .tbl .num { @apply tabular-nums; }
+  .tbl td {
+    @apply border-t border-bd px-3 py-2 align-middle transition-colors duration-150;
+  }
+  .tbl .nw {
+    @apply whitespace-nowrap;
+  }
+  .tbl .num {
+    @apply tabular-nums;
+  }
   @media (hover: hover) and (pointer: fine) {
-    .tbl tbody tr:hover td { @apply bg-b2; }
+    .tbl tbody tr:hover td {
+      @apply bg-b2;
+    }
   }
 
   /* Native select with a theme-aware chevron (no wrapper element needed). */
   .sel {
     appearance: none;
     background-image:
-      linear-gradient(45deg, transparent 50%, var(--mu) 50%),
-      linear-gradient(135deg, var(--mu) 50%, transparent 50%);
-    background-position: calc(100% - 13px) calc(50% + 1px), calc(100% - 8px) calc(50% + 1px);
-    background-size: 5px 5px, 5px 5px;
+      linear-gradient(45deg, transparent 50%, var(--mu) 50%), linear-gradient(135deg, var(--mu) 50%, transparent 50%);
+    background-position:
+      calc(100% - 13px) calc(50% + 1px),
+      calc(100% - 8px) calc(50% + 1px);
+    background-size:
+      5px 5px,
+      5px 5px;
     background-repeat: no-repeat;
     padding-right: 1.75rem;
   }
@@ -104,21 +187,56 @@
    Motion — overlays enter from their trigger and exit faster than
    they arrive. Nothing else in the app moves on its own.
    ────────────────────────────────────────────────────────────── */
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes scale-in { from { opacity: 0; scale: 0.96; } }
-@keyframes scale-out { to { opacity: 0; scale: 0.98; } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes scale-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 
-[data-state="open"].anim-overlay { animation: fade-in 160ms var(--ease-out) both; }
-[data-state="closed"].anim-overlay { animation: fade-out 120ms var(--ease-out) both; }
-[data-state="open"].anim-dialog { animation: scale-in 200ms var(--ease-out) both; }
-[data-state="closed"].anim-dialog { animation: scale-out 120ms var(--ease-out) both; }
+[data-state="open"].anim-overlay {
+  animation: fade-in 160ms var(--ease-out) both;
+}
+[data-state="closed"].anim-overlay {
+  animation: fade-out 120ms var(--ease-out) both;
+}
+[data-state="open"].anim-dialog {
+  animation: scale-in 200ms var(--ease-out) both;
+}
+[data-state="closed"].anim-dialog {
+  animation: scale-out 120ms var(--ease-out) both;
+}
 
 /* Popovers scale from the edge that points at their trigger. */
 [data-state="open"].anim-pop {
   animation: scale-in 140ms var(--ease-out) both;
-  transform-origin: var(--radix-dropdown-menu-content-transform-origin,
-    var(--radix-popover-content-transform-origin, center));
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(--radix-popover-content-transform-origin, center)
+  );
 }
-[data-state="closed"].anim-pop { animation: scale-out 100ms var(--ease-out) both; }
+[data-state="closed"].anim-pop {
+  animation: scale-out 100ms var(--ease-out) both;
+}

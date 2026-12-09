@@ -25,7 +25,9 @@ export default function TicketsTable({ rows, base = "/tickets", empty }) {
             <th scope="col">Issue</th>
             <th scope="col">Priority</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-right">SLA</th>
+            <th scope="col" className="text-right">
+              SLA
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -40,9 +42,15 @@ export default function TicketsTable({ rows, base = "/tickets", empty }) {
                 </Link>
               </td>
               <td className="max-w-[40ch] truncate">{t.issue}</td>
-              <td><PriorityBadge p={t.p} short /></td>
-              <td><StatusBadge s={t.st} /></td>
-              <td className="nw text-right">{isDone(t) ? <span className="text-mt">—</span> : <Sla end={t.end} total={t.tot} />}</td>
+              <td>
+                <PriorityBadge p={t.p} short />
+              </td>
+              <td>
+                <StatusBadge s={t.st} />
+              </td>
+              <td className="nw text-right">
+                {isDone(t) ? <span className="text-mt">—</span> : <Sla end={t.end} total={t.tot} />}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -29,9 +29,7 @@ const ST_TONE = {
   Healthy: "border-ok bg-oks text-ok",
 };
 
-export const StatusBadge = ({ s }) => (
-  <span className={cn(CHIP, ST_TONE[s] || "border-ac bg-acs text-acx")}>{s}</span>
-);
+export const StatusBadge = ({ s }) => <span className={cn(CHIP, ST_TONE[s] || "border-ac bg-acs text-acx")}>{s}</span>;
 
 /** Priority is the queue's sort key, so it gets real colour weight at P1/P2. */
 const P_TONE = {
@@ -66,9 +64,7 @@ const resultTone = (r) =>
         ? "border-bd2 bg-b2 text-mu"
         : "border-ok bg-oks text-ok";
 
-export const ResultBadge = ({ children }) => (
-  <span className={cn(CHIP, resultTone(String(children)))}>{children}</span>
-);
+export const ResultBadge = ({ children }) => <span className={cn(CHIP, resultTone(String(children)))}>{children}</span>;
 
 const RAID_TONE = {
   Risk: "border-er bg-ers text-er",

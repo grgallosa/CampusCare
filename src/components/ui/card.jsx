@@ -24,9 +24,7 @@ export const Body = ({ className, ...p }) => (
 );
 
 /** Inner surface: a tint, no border. The correct container inside a Section. */
-export const Panel = ({ className, ...p }) => (
-  <div className={cn("rounded-md bg-b2 px-3 py-2.5", className)} {...p} />
-);
+export const Panel = ({ className, ...p }) => <div className={cn("rounded-md bg-b2 px-3 py-2.5", className)} {...p} />;
 
 /** Definition row for key/value data — label above, value below, tabular numerals. */
 export const Stat = ({ label, children, className }) => (
