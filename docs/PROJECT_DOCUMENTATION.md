@@ -1,6 +1,6 @@
 # CampusCare — Project Documentation
 
-> Smart Campus IT Support (frontend prototype). React + Vite + Tailwind CSS + shadcn-style components (Radix UI) + Lucide + React Router + Recharts. No backend: all state is in memory, seeded from `src/lib/data.js`.
+> Smart Campus IT Support (frontend prototype). React + Vite + Tailwind CSS + shadcn-style components (Radix UI) + Lucide + React Router. No backend: all state is in memory, seeded from `src/lib/data.js`.
 
 ---
 
@@ -24,18 +24,20 @@ The prototype is a single-page React app (HashRouter) with no backend and no per
 | UI primitives | Radix UI (Dialog, DropdownMenu, Switch, Tabs) + shadcn-style wrappers |
 | Icons | lucide-react |
 | Routing | react-router-dom 6 (HashRouter) |
-| Charts | recharts 2.13 |
 | Utilities | clsx, tailwind-merge, class-variance-authority |
+| Testing | Vitest + Testing Library (jsdom) |
 
 ## 3. Project structure
 
 ```
-campusit/
+CampusCare/
 ├── index.html                 # entry HTML, font + title
-├── package.json               # scripts: dev / build / preview
+├── package.json               # scripts: dev / build / lint / test
 ├── vite.config.js             # @ alias → src
+├── vitest.config.js           # jsdom test environment
 ├── tailwind.config.js         # design tokens mapped from CSS vars
 ├── jsconfig.json              # path alias for IDE
+├── .github/workflows/ci.yml   # lint + test + build
 ├── public/                    # static assets served at root
 │   ├── logo.png               # CampusCare logo (sidebar + favicon)
 │   └── favicon.png
@@ -54,7 +56,7 @@ campusit/
 │   │   ├── Topbar.jsx         # search, theme, notifications, role switcher
 │   │   ├── Badges.jsx         # Chip, PriorityBadge, StatusBadge, AiBadge
 │   │   ├── Sla.jsx            # live SLA countdown + bar + health
-│   │   ├── Metrics.jsx        # (legacy, currently unused)
+│   │   ├── Metrics.jsx        # compact stat strip (used by Sla Monitor)
 │   │   ├── Lifecycle.jsx      # status stepper
 │   │   ├── ChatAssistant.jsx  # Tier 0 chatbot
 │   │   ├── TicketForm.jsx     # ticket creation form (inside chat)
@@ -77,14 +79,15 @@ campusit/
 ## 4. Getting started
 
 ```bash
-cd campusit
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # production build in dist/
 npm run preview    # serve the built dist
+npm run lint       # ESLint
+npm run test       # Vitest
 ```
 
-Requirements: Node 18+ (tested on 24.x). No environment variables are required.
+Requirements: Node 18.18+ (Node 20 recommended, see `.nvmrc`). No environment variables are required.
 
 ## 5. Roles and RBAC
 
