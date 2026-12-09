@@ -1,9 +1,40 @@
 {
   "name": "campuscare",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Frontend prototype of a smart campus IT service desk: Tier 0 self-service, agent workspace, SLA tracking and a simulated RPA bot.",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "license": "MIT",
+  "homepage": "https://campusit-a6ox.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grgallosa/CampusCare.git"
+  },
+  "bugs": {
+    "url": "https://github.com/grgallosa/CampusCare/issues"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "tailwindcss",
+    "service-desk",
+    "it-support",
+    "prototype"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.2",
@@ -15,14 +46,24 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
-    "recharts": "^2.13.3",
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.0.1",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
+    "eslint": "^9.15.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "eslint-plugin-react-refresh": "^0.4.14",
+    "globals": "^15.12.0",
+    "jsdom": "^25.0.1",
     "postcss": "^8.4.47",
+    "prettier": "^3.3.3",
     "tailwindcss": "^3.4.14",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "vitest": "^2.1.5"
   }
 }
